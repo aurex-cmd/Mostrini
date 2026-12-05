@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#231a2e"/>
+      <stop offset="1" stop-color="#0c0a12"/>
+    </linearGradient>
+    <radialGradient id="body" cx=".38" cy=".3" r=".85">
+      <stop offset="0" stop-color="#ffd36b"/>
+      <stop offset=".45" stop-color="#ff9a3c"/>
+      <stop offset="1" stop-color="#ff5a6e"/>
+    </radialGradient>
+    <radialGradient id="ear" cx=".4" cy=".3" r=".9">
+      <stop offset="0" stop-color="#ffb347"/>
+      <stop offset="1" stop-color="#ff6a5a"/>
+    </radialGradient>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" seed="7"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 14 0 0 0 -8.8"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="wob" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="18" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <radialGradient id="glow" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#ff7a45" stop-opacity=".45"/><stop offset="1" stop-color="#ff7a45" stop-opacity="0"/></radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="eye" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#b3341f" flood-opacity=".3"/></filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <circle cx="512" cy="560" r="470" fill="url(#glow)"/>
+  <ellipse cx="512" cy="890" rx="270" ry="34" fill="#000" opacity=".55" filter="url(#soft)"/>
+  <!-- orecchie -->
+  <ellipse cx="330" cy="250" rx="70" ry="150" fill="url(#ear)" transform="rotate(-18 330 250)"/>
+  <ellipse cx="330" cy="262" rx="32" ry="96" fill="#ffc2c8" opacity=".6" transform="rotate(-18 330 262)"/>
+  <ellipse cx="694" cy="250" rx="70" ry="150" fill="url(#ear)" transform="rotate(18 694 250)"/>
+  <ellipse cx="694" cy="262" rx="32" ry="96" fill="#ffc2c8" opacity=".6" transform="rotate(18 694 262)"/>
+  <!-- corpo -->
+  <g filter="url(#wob)">
+    <path d="M512,300 C700,292 842,404 846,580 C850,752 714,858 512,860 C310,862 176,756 178,584 C180,406 324,308 512,300Z" fill="url(#body)"/>
+    <path d="M512,300 C700,292 842,404 846,580 C850,752 714,858 512,860 C310,862 176,756 178,584 C180,406 324,308 512,300Z" fill="#fff" opacity=".5" filter="url(#grain)"/>
+  </g>
+  <!-- faccia -->
+  <g filter="url(#eye)" fill="#fff">
+    <circle cx="420" cy="540" r="54"/>
+    <circle cx="604" cy="540" r="54"/>
+  </g>
+  <ellipse cx="350" cy="640" rx="42" ry="24" fill="#ff4f7a" opacity=".45"/>
+  <ellipse cx="674" cy="640" rx="42" ry="24" fill="#ff4f7a" opacity=".45"/>
+  <path d="M470,640 Q512,690 554,640" stroke="#3a1420" stroke-width="16" fill="none" stroke-linecap="round"/>
+</svg>
