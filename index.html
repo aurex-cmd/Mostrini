@@ -113,7 +113,7 @@ button:focus-visible,input:focus-visible{outline:3px solid hsl(var(--h) 80% 55%)
       <div class="step"><h3>Il seme</h3><p>Una stringa come <code>k3f9az</code> diventa un numero, che alimenta un generatore pseudo-casuale. Così il caso è ripetibile: puoi salvare un mostro con 6 lettere.</p></div>
       <div class="step"><h3>La forma</h3><p>Punti disposti in cerchio, con il raggio spinto in dentro e in fuori da 2–3 onde sinusoidali, poi uniti da una curva morbida. Onde ripetute danno un fiore o una stella, onde lente un fagiolo. Altre regole fanno nuvole, gocce, uova, pagnotte e fantasmini con l'orlo ondulato.</p></div>
       <div class="step"><h3>Il colore</h3><p>Due tonalità vicine sul cerchio dei colori in un gradiente radiale, più una grana di puntini e, a volte, un bordo peloso fatto con un filtro di rumore.</p></div>
-      <div class="step"><h3>Faccia e accessori</h3><p>Scelte pesate da piccole liste: 6 tipi di occhi, 12 bocche (anche con dentini, zanne, linguaccia), orecchie, corna, antenne, gambe, braccia, tentacoli, cappellino da festa, fiocco, corona, occhiali, baffi, ali e coda. Poi nome, carattere e mestiere.</p></div>
+      <div class="step"><h3>Faccia e accessori</h3><p>Scelte pesate da piccole liste: 6 tipi di occhi, 12 bocche (anche con dentini, zanne, linguaccia), orecchie, corna, antenne, gambe, braccia, tentacoli, cappellino da festa, fiocco, corona, occhiali, ali e coda. Poi nome, carattere e mestiere.</p></div>
     </div>
     <p class="note">Le scelte discrete da sole danno già oltre un milione di combinazioni, e forma e colore variano in modo continuo: in pratica non ne escono mai due uguali. Per un'app vera lo stesso generatore si porta in <b>React Native, Flutter o SwiftUI</b>. Per l'aspetto 3D e soffice delle tue immagini si può aggiungere un modello di generazione di immagini, usando la descrizione prodotta dal codice come richiesta.</p>
   </section>
@@ -184,7 +184,8 @@ function monster(seed,live){
   const arms=ch(.3);
   // accessori nuovi: generatore a parte, così il resto dei mostri salvati non cambia
   const ar=rng(hash(seed+'~acc')),A=(a,b)=>a+ar()*(b-a);
-  const extra=ar()<.45?['festa','fiocco','corona','occhiali','baffi','ali','coda'][Math.floor(ar()*7)]:null;
+  let extra=ar()<.45?['festa','fiocco','corona','occhiali','baffi','ali','coda'][Math.floor(ar()*7)]:null;
+  if(extra==='baffi')extra=null; // baffi tolti: la lista resta uguale così gli altri mostri non cambiano
   if(['festa','fiocco','corona'].includes(extra))topX=null;
   let back='',front='';
   const g=`url(#${id}c)`;
@@ -251,7 +252,6 @@ function monster(seed,live){
 
   if(extra==='occhiali'){const rr=e*(style==='googly'?1.75:1.6),ps=xs.map((x,i)=>[cx+x+shift,ey-(cnt===3&&i===1?e*.9:0)]),fc=ar()<.5?'#1d1d1d':`hsl(${(h1+180)%360} 70% 40%)`;
     face+=`<g fill="none" stroke="${fc}" stroke-width="5">${ps.map(([x,y])=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr)}" fill="#fff" fill-opacity=".18"/>`).join('')}${ps.slice(1).map(([x,y],i)=>`<path d="M${f(ps[i][0]+rr)},${f(ps[i][1]-2)} Q${f((ps[i][0]+x)/2)},${f(Math.min(y,ps[i][1])-8)} ${f(x-rr)},${f(y-2)}" stroke-linecap="round"/>`).join('')}</g>`}
-  if(extra==='baffi'){const sc=Math.max(.75,mw/13);face+=`<path transform="translate(${f(mx)} ${f(my-mw*.25-4)}) scale(${f(sc)})" d="M0,0 C-10,-9 -28,-9 -36,4 C-27,-1 -14,5 0,2 C14,5 27,-1 36,4 C28,-9 10,-9 0,0Z" fill="#2a1520"/>`}
   const svg=`<svg viewBox="0 0 400 430" xmlns="http://www.w3.org/2000/svg"${live?' class="pop"':''}>
 <defs>
 <radialGradient id="${id}c" cx="${f(R(.32,.6))}" cy="${f(R(.25,.42))}" r=".8"><stop offset="0" stop-color="${light}"/><stop offset=".45" stop-color="${mid}"/><stop offset="1" stop-color="${edge}"/></radialGradient>
