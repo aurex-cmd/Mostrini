@@ -29,7 +29,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 .wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:420px minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
 @media(max-width:920px){.wrap{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto}}
 .phone{width:100%;max-width:420px;background:var(--phone);border-radius:44px;padding:18px 18px 24px;box-shadow:0 0 0 10px light-dark(#151515,#000),0 30px 60px -20px rgba(0,0,0,.35);position:relative;overflow:hidden}
-@media(max-width:480px){.phone{border-radius:28px;box-shadow:0 0 0 6px light-dark(#151515,#000)}}
+@media(max-width:600px){
+  body{background:var(--phone)}
+  .band{padding:0}
+  .wrap{gap:0}
+  .phone{max-width:none;border-radius:0;box-shadow:none;padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 24px)}
+  .how{background:var(--bg);padding:36px 18px calc(env(safe-area-inset-bottom) + 40px)}
+  .step{background:var(--phone)}
+}
 .bar{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 0}
 .logo img{border-radius:8px;vertical-align:-8px;margin-right:8px}
 .logo{font-weight:800;letter-spacing:-.02em;font-size:19px}
