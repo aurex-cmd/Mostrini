@@ -70,7 +70,7 @@ h1{font-size:40px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.025
 .chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px}
 .chip{font-size:13px;font-weight:500;padding:4px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
 .seed{font-size:13px;color:var(--mute)}
-form{display:flex;gap:8px;margin:16px 0 10px}
+form{display:flex;gap:8px;margin:12px 0 0}
 input{flex:1;font:16px Figtree,sans-serif;height:48px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 18px}
 button:focus-visible,input:focus-visible{outline:3px solid hsl(var(--h) 80% 55%);outline-offset:2px}
 .ghost{font:600 15px Figtree,sans-serif;height:48px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -129,11 +129,11 @@ button:focus-visible,input:focus-visible{outline:3px solid hsl(var(--h) 80% 55%)
       <div class="chips" id="chips"></div>
       <div class="seed" id="seed"></div>
     </div>
-    <form id="f"><input id="q" maxlength="24" placeholder="Scrivi un nome per evocarlo" aria-label="Nome da cui generare il mostriciattolo"><button class="ghost" type="submit">Evoca</button></form>
-    <div style="display:flex;gap:8px;align-items:center">
+    <div style="display:flex;gap:8px;align-items:center;margin-top:16px">
       <button class="ghost" id="save" type="button">Tieni</button>
       <div class="cta-ring" style="flex:1"><button class="cta" id="new" type="button">Nuovo mostriciattolo</button></div>
     </div>
+    <form id="f"><input id="q" maxlength="24" placeholder="Scrivi un nome per evocarlo" aria-label="Nome da cui generare il mostriciattolo"><button class="ghost" type="submit">Evoca</button></form>
     <div class="team">
       <div class="team-h"><h2>La tua squadra</h2><div><button class="link" id="all" type="button">Vedi tutti</button><button class="link" id="clear" type="button">Svuota</button></div></div>
       <div class="strip" id="strip"></div>
