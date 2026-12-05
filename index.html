@@ -124,7 +124,7 @@ button:focus-visible,input:focus-visible{outline:3px solid hsl(var(--h) 80% 55%)
 <main class="band">
 <div class="wrap">
   <section class="phone" aria-label="App di prova">
-    <div class="bar"><span class="logo"><img src="icon-180.png" alt="" width="30" height="30">mostrini</span><div style="display:flex;gap:6px"><button class="ic" id="snd" type="button" aria-pressed="true">Suono sì</button><button class="ic" id="copy" type="button">Copia seme</button></div></div>
+    <div class="bar"><span class="logo"><img src="icon-180.png" alt="" width="30" height="30">mostrini</span><button class="ic" id="copy" type="button">Copia seme</button></div>
     <div class="stage" id="stage" role="button" tabindex="0" aria-label="Mostriciattolo: toccalo per farlo reagire"></div>
     <div class="info">
       <h1 id="name">…</h1>
@@ -362,11 +362,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('allv').hidden
 $('strip').addEventListener('click',ev=>{const b=ev.target.closest('button[data-i]');if(!b)return;const x=team[+b.dataset.i];const auto=monster(x.s,false).name;show(x.s,x.n!==auto?x.n:'')});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(cur);$('copy').textContent='Copiato'}catch(e){$('copy').textContent=cur}setTimeout(()=>$('copy').textContent='Copia seme',1600)});
 // ---- reazioni al tocco ----
-let curM=null,lastR='',taps=[],bubT=0,ac=null,sound=true;
-try{sound=localStorage.getItem('mostrini-suono')!=='0'}catch(e){}
-const setSnd=v=>{sound=v;$('snd').setAttribute('aria-pressed',v);$('snd').textContent=v?'Suono sì':'Suono no';try{localStorage.setItem('mostrini-suono',v?'1':'0')}catch(e){}};
-setSnd(sound);
-$('snd').addEventListener('click',()=>setSnd(!sound));
+let curM=null,lastR='',taps=[],bubT=0;
 const REACT=['r-squish','r-jump','r-spin','r-no','r-shiver','r-puff'];
 const SAY=['Ih ih ih!','Solletico!','Ehi, piano!','Boing!','Ancora!','Mi hai preso!','Ciao!','Yuppi!','Sono morbidissimo','Non sono un pulsante!','Uh? Chi è?','Che bello!','Di nuovo!','Ops!'];
 const SAY_T={Timido:'Oh… ciao…',Golosone:'Hai un biscotto?',Dormiglione:'Zzz… eh? Cosa?',Brontolone:'Uffa!',Drammatico:'Aaah! Che spavento!',Fifone:'Aiuto!',Coccolone:'Un abbraccio?',Ridarello:'Ah ah ah ah ah!',Chiacchierone:'Sai che oggi…',
@@ -374,11 +370,6 @@ const SAY_T={Timido:'Oh… ciao…',Golosone:'Hai un biscotto?',Dormiglione:'Zzz
  Teatrale:'Che emozione!',Sospettoso:'Chi va là?',Affettuoso:'Ti voglio bene!',Curioso:'Cosa fai?',Coraggioso:'Non ho paura!',Dispettoso:'Tiè!',Sognatore:'Stavo sognando…',Smemorato:'Ci conosciamo?',Distratto:'Eh? Dicevi?',Gentile:'Grazie del tocco!',Esagerato:'È IL TOCCO PIÙ BELLO DEL MONDO!',Filosofo:'Tocco, dunque sono.',Ottimista:'Che bella giornata!'};
 const SHAPES={cuore:'<path d="M12 21C5 15 2 11.5 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 3.5-3 7-10 13z"/>',stella:'<path d="M12 1l2.6 8.2H23l-6.8 5 2.6 8.3L12 17.4l-6.8 5.1 2.6-8.3L1 9.2h8.4z"/>',punto:'<circle cx="12" cy="12" r="7"/>'};
 function say(t,ms){const b=$('bub');if(!b)return;b.textContent=t;b.classList.add('on');clearTimeout(bubT);bubT=setTimeout(()=>b.classList.remove('on'),ms||1500)}
-function squeak(up){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
-  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime,b=420+(curM?curM.hue:0)*.8+Math.random()*80;
-  o.type='sine';o.frequency.setValueAtTime(b,t);o.frequency.exponentialRampToValueAtTime(b*(up?2:.6),t+.1);o.frequency.exponentialRampToValueAtTime(b*1.2,t+.2);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.24);
-  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)}catch(e){}}
 function burst(x,y,n){const st=$('stage'),hue=curM?curM.hue:0;
   for(let i=0;i<n;i++){const k=Object.keys(SHAPES)[Math.floor(Math.random()*3)],a=-Math.PI/2+(Math.random()-.5)*2.2,d=60+Math.random()*70;
     const el=document.createElement('span');el.className='pt';el.style.left=x+'px';el.style.top=y+'px';
@@ -387,23 +378,20 @@ function burst(x,y,n){const st=$('stage'),hue=curM?curM.hue:0;
     st.appendChild(el);setTimeout(()=>el.remove(),1100+i*35)}}
 function react(x,y){
   const st=$('stage'),svg=st.querySelector('svg'),rx=st.querySelector('.rx');if(!rx)return;
-  clearTimeout(hintT);try{localStorage.setItem('mostrini-toccato','1')}catch(e){}
   const now=Date.now();taps=taps.filter(t=>now-t<2500);taps.push(now);
   let r,txt;
-  if(taps.length>=6){r='r-dizzy';txt='Basta, mi gira la testa!';taps=[]}
+  if(taps.length>=6){r='r-dizzy';txt='';taps=[]}
   else{do r=REACT[Math.floor(Math.random()*REACT.length)];while(r===lastR);
     const own=(curM?curM.traits:[]).filter(t=>SAY_T[t]);txt=own.length&&Math.random()<.45?SAY_T[own[Math.floor(Math.random()*own.length)]]:SAY[Math.floor(Math.random()*SAY.length)]}
   lastR=r;
   rx.classList.remove(...REACT,'r-dizzy');void rx.getBBox();rx.classList.add(r);
   rx.addEventListener('animationend',()=>rx.classList.remove(r),{once:true});
   svg.classList.add('squint');setTimeout(()=>svg.classList.remove('squint'),r==='r-dizzy'?1300:420);
-  say(txt,r==='r-dizzy'?2200:1500);squeak(r!=='r-no'&&r!=='r-dizzy');
+  if(txt)say(txt,1500);else{clearTimeout(bubT);$('bub').classList.remove('on')}
   burst(x,y,r==='r-puff'?9:6);
 }
 $('stage').addEventListener('click',ev=>{const b=$('stage').getBoundingClientRect();react(ev.clientX?ev.clientX-b.left:b.width/2,ev.clientY?ev.clientY-b.top:b.height*.45)});
 $('stage').addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();const b=$('stage').getBoundingClientRect();react(b.width/2,b.height*.45)}});
-let tocc=false;try{tocc=localStorage.getItem('mostrini-toccato')==='1'}catch(e){}
-let hintT=tocc?0:setTimeout(()=>say('Toccami!',2200),1400);
 document.addEventListener('keydown',ev=>{if(ev.key==='ArrowRight'&&document.activeElement!==$('q')&&$('allv').hidden){$('q').value='';show(rand())}});
 
 renderTeam();
