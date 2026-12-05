@@ -61,9 +61,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 @keyframes puff{40%{transform:scale(1.28)}70%{transform:scale(.95)}}
 .r-dizzy{animation:dizzy .5s ease-in-out 3}
 @keyframes dizzy{25%{transform:rotate(-12deg) translateX(-8px)}75%{transform:rotate(12deg) translateX(8px)}}
-.bub{position:absolute;left:50%;top:4%;max-width:86%;transform:translate(-50%,10px) scale(.85);opacity:0;background:var(--card);color:var(--ink);font-weight:700;font-size:16px;line-height:1.25;text-align:center;padding:9px 16px;border-radius:20px;border:1px solid var(--line);pointer-events:none;transition:opacity .18s,transform .25s cubic-bezier(.3,1.5,.5,1)}
-.bub::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:inherit;border:inherit;border-width:0 1px 1px 0;transform:translateX(-50%) rotate(45deg)}
-.bub.on{opacity:1;transform:translate(-50%,0) scale(1)}
 .pt{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;pointer-events:none;animation:pt .9s ease-out forwards}
 @keyframes pt{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--rot));opacity:0}}
 @media(prefers-reduced-motion:reduce){.pop,.bob,.blink{animation:none}.rx{animation:none!important}.pt{display:none}}
@@ -322,7 +319,7 @@ const rand=()=>Math.random().toString(36).slice(2,8);
 function show(seed,label){
   cur=seed;custom=label||'';
   const m=monster(seed,true);
-  $('stage').innerHTML=m.svg+'<div class="bub" id="bub" aria-live="polite"></div>';curM=m;
+  $('stage').innerHTML=m.svg;curM=m;
   document.documentElement.style.setProperty('--h',m.hue);
   $('name').textContent=custom||m.name;
   $('name').style.fontSize=($('name').textContent.length>22?30:$('name').textContent.length>14?34:40)+'px';
@@ -362,14 +359,14 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('allv').hidden
 $('strip').addEventListener('click',ev=>{const b=ev.target.closest('button[data-i]');if(!b)return;const x=team[+b.dataset.i];const auto=monster(x.s,false).name;show(x.s,x.n!==auto?x.n:'')});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(cur);$('copy').textContent='Copiato'}catch(e){$('copy').textContent=cur}setTimeout(()=>$('copy').textContent='Copia seme',1600)});
 // ---- reazioni al tocco ----
-let curM=null,lastR='',taps=[],bubT=0;
+let curM=null,lastR='',taps=[],ac=null;
 const REACT=['r-squish','r-jump','r-spin','r-no','r-shiver','r-puff'];
-const SAY=['Ih ih ih!','Solletico!','Ehi, piano!','Boing!','Ancora!','Mi hai preso!','Ciao!','Yuppi!','Sono morbidissimo','Non sono un pulsante!','Uh? Chi è?','Che bello!','Di nuovo!','Ops!'];
-const SAY_T={Timido:'Oh… ciao…',Golosone:'Hai un biscotto?',Dormiglione:'Zzz… eh? Cosa?',Brontolone:'Uffa!',Drammatico:'Aaah! Che spavento!',Fifone:'Aiuto!',Coccolone:'Un abbraccio?',Ridarello:'Ah ah ah ah ah!',Chiacchierone:'Sai che oggi…',
- 'Sempre affamato':'Si mangia?',Permaloso:'Ma come ti permetti?',Vanitoso:'Sono bellissimo, vero?',Freddoloso:'Brrr!',Starnutente:'Etciù!',Ballerino:'Balliamo?',Canterino:'La la laaa!',Pigrissimo:'Lasciami dormire…',
- Teatrale:'Che emozione!',Sospettoso:'Chi va là?',Affettuoso:'Ti voglio bene!',Curioso:'Cosa fai?',Coraggioso:'Non ho paura!',Dispettoso:'Tiè!',Sognatore:'Stavo sognando…',Smemorato:'Ci conosciamo?',Distratto:'Eh? Dicevi?',Gentile:'Grazie del tocco!',Esagerato:'È IL TOCCO PIÙ BELLO DEL MONDO!',Filosofo:'Tocco, dunque sono.',Ottimista:'Che bella giornata!'};
 const SHAPES={cuore:'<path d="M12 21C5 15 2 11.5 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 3.5-3 7-10 13z"/>',stella:'<path d="M12 1l2.6 8.2H23l-6.8 5 2.6 8.3L12 17.4l-6.8 5.1 2.6-8.3L1 9.2h8.4z"/>',punto:'<circle cx="12" cy="12" r="7"/>'};
-function say(t,ms){const b=$('bub');if(!b)return;b.textContent=t;b.classList.add('on');clearTimeout(bubT);bubT=setTimeout(()=>b.classList.remove('on'),ms||1500)}
+function squeak(up){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime,b=420+(curM?curM.hue:0)*.8+Math.random()*80;
+  o.type='sine';o.frequency.setValueAtTime(b,t);o.frequency.exponentialRampToValueAtTime(b*(up?2:.6),t+.1);o.frequency.exponentialRampToValueAtTime(b*1.2,t+.2);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.24);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)}catch(e){}}
 function burst(x,y,n){const st=$('stage'),hue=curM?curM.hue:0;
   for(let i=0;i<n;i++){const k=Object.keys(SHAPES)[Math.floor(Math.random()*3)],a=-Math.PI/2+(Math.random()-.5)*2.2,d=60+Math.random()*70;
     const el=document.createElement('span');el.className='pt';el.style.left=x+'px';el.style.top=y+'px';
@@ -379,15 +376,14 @@ function burst(x,y,n){const st=$('stage'),hue=curM?curM.hue:0;
 function react(x,y){
   const st=$('stage'),svg=st.querySelector('svg'),rx=st.querySelector('.rx');if(!rx)return;
   const now=Date.now();taps=taps.filter(t=>now-t<2500);taps.push(now);
-  let r,txt;
-  if(taps.length>=6){r='r-dizzy';txt='';taps=[]}
-  else{do r=REACT[Math.floor(Math.random()*REACT.length)];while(r===lastR);
-    const own=(curM?curM.traits:[]).filter(t=>SAY_T[t]);txt=own.length&&Math.random()<.45?SAY_T[own[Math.floor(Math.random()*own.length)]]:SAY[Math.floor(Math.random()*SAY.length)]}
+  let r;
+  if(taps.length>=6){r='r-dizzy';taps=[]}
+  else{do r=REACT[Math.floor(Math.random()*REACT.length)];while(r===lastR)}
   lastR=r;
   rx.classList.remove(...REACT,'r-dizzy');void rx.getBBox();rx.classList.add(r);
   rx.addEventListener('animationend',()=>rx.classList.remove(r),{once:true});
   svg.classList.add('squint');setTimeout(()=>svg.classList.remove('squint'),r==='r-dizzy'?1300:420);
-  if(txt)say(txt,1500);else{clearTimeout(bubT);$('bub').classList.remove('on')}
+  squeak(r!=='r-no'&&r!=='r-dizzy');
   burst(x,y,r==='r-puff'?9:6);
 }
 $('stage').addEventListener('click',ev=>{const b=$('stage').getBoundingClientRect();react(ev.clientX?ev.clientX-b.left:b.width/2,ev.clientY?ev.clientY-b.top:b.height*.45)});
