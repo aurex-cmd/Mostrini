@@ -140,7 +140,7 @@ button:focus-visible,input:focus-visible{outline:3px solid hsl(var(--h) 80% 55%)
       <button class="ghost" id="save" type="button">Tieni</button>
       <div class="cta-ring" style="flex:1"><button class="cta" id="new" type="button">Nuovo mostriciattolo</button></div>
     </div>
-    <form id="f"><input id="q" maxlength="24" placeholder="Scrivi un nome per evocarlo" aria-label="Nome da cui generare il mostriciattolo"><button class="ghost" type="submit">Evoca</button></form>
+    <form id="f"><input id="q" maxlength="24" placeholder="Un nome o un seme" aria-label="Nome o seme da cui generare il mostriciattolo"><button class="ghost" type="submit">Evoca</button></form>
     <div class="team">
       <div class="team-h"><h2>La tua squadra</h2><div><button class="link" id="all" type="button">Vedi tutti</button><button class="link" id="clear" type="button">Svuota</button></div></div>
       <div class="strip" id="strip"></div>
@@ -321,7 +321,7 @@ function monster(seed,live){
 let cur='',custom='';
 let team=[];try{team=JSON.parse(localStorage.getItem('mostrini-team')||'[]')}catch(e){}
 const store=()=>{try{localStorage.setItem('mostrini-team',JSON.stringify(team))}catch(e){}};
-const rand=()=>Math.random().toString(36).slice(2,8);
+const rand=()=>{let r;do r=Math.random().toString(36).slice(2,8);while(r.length<6||!/\d/.test(r));return r};
 
 function show(seed,label){
   cur=seed;custom=label||'';
@@ -332,7 +332,7 @@ function show(seed,label){
   $('name').style.fontSize=($('name').textContent.length>22?30:$('name').textContent.length>14?34:40)+'px';
   $('role').textContent=m.role;
   $('chips').innerHTML=m.traits.map(t=>`<span class="chip">${esc(t)}</span>`).join('');
-  $('seed').textContent='seme: '+seed;
+  $('seed').textContent='seme: #'+seed;
   $('save').textContent=team.some(x=>x.s===seed)?'Già in squadra':'Tieni';
 }
 function renderTeam(){
@@ -344,7 +344,12 @@ function renderTeam(){
 }
 
 $('new').addEventListener('click',()=>{$('q').value='';show(rand())});
-$('f').addEventListener('submit',ev=>{ev.preventDefault();const v=$('q').value.trim();if(!v)return;show(v.toLowerCase(),v.charAt(0).toUpperCase()+v.slice(1))});
+$('f').addEventListener('submit',ev=>{ev.preventDefault();
+  let v=$('q').value.trim().replace(/^seme:\s*/i,'');if(!v)return;
+  if(/^#./.test(v)){show(v.slice(1).trim().toLowerCase());return}
+  // un seme copiato (6 lettere/cifre, almeno una cifra) ridà il mostro con il suo nome originale
+  if(/^[a-z0-9]{6}$/i.test(v)&&/\d/.test(v)){show(v.toLowerCase());return}
+  show(v.toLowerCase(),v.charAt(0).toUpperCase()+v.slice(1))});
 $('save').addEventListener('click',()=>{if(team.some(x=>x.s===cur))return;team.unshift({s:cur,n:$('name').textContent});team=team.slice(0,30);store();renderTeam();$('save').textContent='Già in squadra'});
 $('clear').addEventListener('click',()=>{team=[];store();renderTeam();$('save').textContent='Tieni'});
 function renderAll(){
@@ -364,7 +369,7 @@ $('grid').addEventListener('click',ev=>{
 });
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('allv').hidden)closeAll()});
 $('strip').addEventListener('click',ev=>{const b=ev.target.closest('button[data-i]');if(!b)return;const x=team[+b.dataset.i];const auto=monster(x.s,false).name;show(x.s,x.n!==auto?x.n:'')});
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(cur);$('copy').textContent='Copiato'}catch(e){$('copy').textContent=cur}setTimeout(()=>$('copy').textContent='Copia seme',1600)});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('#'+cur);$('copy').textContent='Copiato'}catch(e){$('copy').textContent='#'+cur}setTimeout(()=>$('copy').textContent='Copia seme',1600)});
 // ---- reazioni al tocco ----
 let curM=null,lastR='',taps=[],ac=null;
 const REACT=['r-squish','r-jump','r-spin','r-no','r-shiver','r-puff'];
