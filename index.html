@@ -101,6 +101,8 @@ button:focus-visible,input:focus-visible{outline:3px solid hsl(var(--h) 80% 55%)
 .strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 8px}
 .strip button{flex:none;width:76px;height:84px;scroll-snap-align:start;border-radius:20px;border:1px solid var(--line);background:var(--card);padding:2px;cursor:pointer}
 .strip svg{width:100%;height:100%}
+.strip .more{font:800 18px Figtree,sans-serif;color:var(--ink);background:var(--line)}
+.card{content-visibility:auto;contain-intrinsic-size:auto 170px}
 .all{position:fixed;inset:0;z-index:40;background:var(--phone);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 18px) 18px 24px}
 .all[hidden]{display:none}
 .all-h{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-18px;background:var(--phone);padding:6px 0 10px;z-index:1}
@@ -376,6 +378,7 @@ function monster(seed,live){
 // app state
 let cur='',custom='';
 let team=[];try{team=JSON.parse(localStorage.getItem('mostrini-team')||'[]')}catch(e){}
+const MAXT=999,STRIP=24; // squadra fino a 999 mostri; nella striscia se ne vedono 24
 const store=()=>{try{localStorage.setItem('mostrini-team',JSON.stringify(team))}catch(e){}};
 const rand=()=>{let r;do r=Math.random().toString(36).slice(2,8);while(r.length<6||!/\d/.test(r));return r};
 
@@ -393,7 +396,8 @@ function show(seed,label,from){
   $('save').textContent=team.some(x=>x.s===seed)?'Già in squadra':'Tieni';
 }
 function renderTeam(){
-  $('strip').innerHTML=team.length?team.map((x,i)=>`<button type="button" data-i="${i}" aria-label="${esc(x.n)}">${monster(x.s,false).svg}</button>`).join('')
+  $('strip').innerHTML=team.length?team.slice(0,STRIP).map((x,i)=>`<button type="button" data-i="${i}" aria-label="${esc(x.n)}">${monster(x.s,false).svg}</button>`).join('')
+      +(team.length>STRIP?`<button type="button" class="more" aria-label="Vedi tutti i ${team.length} mostriciattoli">+${team.length-STRIP}</button>`:'')
     :'<p class="empty">Tocca «Tieni» per mettere in squadra il mostriciattolo che ti piace.</p>';
   $('clear').hidden=!team.length;$('all').hidden=!team.length;
   $('all').textContent=`Vedi tutti (${team.length})`;
@@ -407,7 +411,7 @@ $('f').addEventListener('submit',ev=>{ev.preventDefault();
   // un seme copiato (6 lettere/cifre, almeno una cifra) ridà il mostro con il suo nome originale
   if(/^[a-z0-9]{6}$/i.test(v)&&/\d/.test(v)){show(v.toLowerCase());return}
   show(v.toLowerCase(),v.charAt(0).toUpperCase()+v.slice(1))});
-$('save').addEventListener('click',()=>{if(team.some(x=>x.s===cur))return;team.unshift({s:cur,n:$('name').textContent});team=team.slice(0,30);store();renderTeam();$('save').textContent='Già in squadra';celebrate()});
+$('save').addEventListener('click',()=>{if(team.some(x=>x.s===cur))return;team.unshift({s:cur,n:$('name').textContent});team=team.slice(0,MAXT);store();renderTeam();$('save').textContent='Già in squadra';celebrate()});
 // svuotare la squadra chiede conferma
 const cfmClose=()=>{$('cfm').hidden=true;$('clear').hidden||$('clear').focus()};
 $('clear').addEventListener('click',()=>{const n=team.length;
@@ -417,10 +421,14 @@ $('cfmno').addEventListener('click',cfmClose);
 $('cfm').addEventListener('click',ev=>{if(ev.target===$('cfm'))cfmClose()});
 $('cfmyes').addEventListener('click',()=>{team=[];store();renderTeam();$('save').textContent='Tieni';$('cfm').hidden=true;$('new').focus()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('cfm').hidden)cfmClose()});
+let allGen=0;
 function renderAll(){
   if(!team.length){closeAll();return}
   $('allt').textContent=`La tua squadra (${team.length})`;
-  $('grid').innerHTML=team.map((x,i)=>{const m=monster(x.s,false);return`<div class="card"><button class="open" type="button" data-i="${i}" aria-label="Apri ${esc(x.n)}">${m.svg}<b>${esc(x.n)}</b><small>${esc(m.role)}</small></button><button class="rm" type="button" data-rm="${i}" aria-label="Togli ${esc(x.n)} dalla squadra">×</button></div>`}).join('');
+  // a blocchi: con tanti mostri la finestra si apre subito e il resto arriva un attimo dopo
+  const card=(x,i)=>{const m=monster(x.s,false);return`<div class="card"><button class="open" type="button" data-i="${i}" aria-label="Apri ${esc(x.n)}">${m.svg}<b>${esc(x.n)}</b><small>${esc(m.role)}</small></button><button class="rm" type="button" data-rm="${i}" aria-label="Togli ${esc(x.n)} dalla squadra">×</button></div>`};
+  const gen=++allGen,g=$('grid');g.innerHTML=team.slice(0,48).map(card).join('');
+  let k=48;const more=()=>{if(gen!==allGen||k>=team.length)return;g.insertAdjacentHTML('beforeend',team.slice(k,k+48).map((x,j)=>card(x,k+j)).join(''));k+=48;setTimeout(more,16)};setTimeout(more,16);
 }
 function openAll(){$('allv').hidden=false;$('allv').scrollTop=0;renderAll();$('allx').focus()}
 function closeAll(){$('allv').hidden=true}
@@ -433,7 +441,7 @@ $('grid').addEventListener('click',ev=>{
   const o=ev.target.closest('[data-i]');if(o){const from=o.querySelector('svg').getBoundingClientRect();closeAll();openFromTeam(+o.dataset.i,from)}
 });
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('allv').hidden)closeAll()});
-$('strip').addEventListener('click',ev=>{const b=ev.target.closest('button[data-i]');if(!b)return;openFromTeam(+b.dataset.i,b.querySelector('svg').getBoundingClientRect())});
+$('strip').addEventListener('click',ev=>{if(ev.target.closest('.more')){openAll();return}const b=ev.target.closest('button[data-i]');if(!b)return;openFromTeam(+b.dataset.i,b.querySelector('svg').getBoundingClientRect())});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('#'+cur);$('copy').textContent='Copiato'}catch(e){$('copy').textContent='#'+cur}setTimeout(()=>$('copy').textContent='Copia seme',1600)});
 // ---- reazioni al tocco ----
 let curM=null,lastR='',taps=[],ac=null;
