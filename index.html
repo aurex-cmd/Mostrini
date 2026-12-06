@@ -73,7 +73,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 @keyframes dizzy{25%{transform:rotate(-12deg) translateX(-8px)}75%{transform:rotate(12deg) translateX(8px)}}
 .pt{position:absolute;will-change:transform,opacity;width:24px;height:24px;margin:-12px 0 0 -12px;pointer-events:none;animation:pt .9s ease-out forwards}
 @keyframes pt{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--rot));opacity:0}}
-@media(prefers-reduced-motion:reduce){.ent,.mon,.shw,.blink{animation:none}.rx{animation:none!important}.pt{display:none}}
+.r-joy{transform-origin:50% var(--oc);animation:joy 1s cubic-bezier(.4,0,.3,1)}
+@keyframes joy{14%{transform:translateY(12px) scale(1.2,.76)}30%{transform:translateY(-95px) scale(.9,1.12) rotate(0)}58%{transform:translateY(-125px) scale(1) rotate(360deg)}66%{transform:translateY(-112px) rotate(360deg)}82%{transform:translateY(8px) scale(1.22,.8) rotate(360deg)}92%{transform:translateY(0) scale(.96,1.05) rotate(360deg)}100%{transform:rotate(360deg)}}
+.cf{position:absolute;width:9px;height:15px;margin:-7px 0 0 -4px;border-radius:2px;pointer-events:none;will-change:transform,opacity;animation:cf 1.6s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes cf{0%{transform:translate(0,0) rotate(0) scale(.5);opacity:1}35%{transform:translate(var(--dx),var(--dy)) rotate(var(--r1)) scaleX(.3)}55%{transform:translate(calc(var(--dx)*1.12),calc(var(--dy) + 50px)) rotate(var(--r1)) scaleX(1)}75%{transform:translate(calc(var(--dx)*1.2),calc(var(--dy) + 140px)) rotate(var(--r2)) scaleX(.3);opacity:1}100%{transform:translate(calc(var(--dx)*1.28),calc(var(--dy) + 240px)) rotate(var(--r2)) scaleX(1);opacity:0}}
+.trail{position:fixed;z-index:29;width:14px;height:14px;margin:-7px 0 0 -7px;pointer-events:none;animation:trail .6s ease-out forwards}
+@keyframes trail{from{transform:scale(1) rotate(0);opacity:.95}to{transform:scale(.2) rotate(90deg) translateY(10px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ent,.mon,.shw,.blink{animation:none}.rx{animation:none!important}.pt,.cf{display:none}}
 .info{text-align:center;padding:0 4px}
 h1{font-size:40px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
 .role{margin:6px 0 0;color:var(--mute);font-size:16px}
@@ -361,7 +367,7 @@ $('f').addEventListener('submit',ev=>{ev.preventDefault();
   // un seme copiato (6 lettere/cifre, almeno una cifra) ridà il mostro con il suo nome originale
   if(/^[a-z0-9]{6}$/i.test(v)&&/\d/.test(v)){show(v.toLowerCase());return}
   show(v.toLowerCase(),v.charAt(0).toUpperCase()+v.slice(1))});
-$('save').addEventListener('click',()=>{if(team.some(x=>x.s===cur))return;team.unshift({s:cur,n:$('name').textContent});team=team.slice(0,30);store();renderTeam();$('save').textContent='Già in squadra';flyToTeam()});
+$('save').addEventListener('click',()=>{if(team.some(x=>x.s===cur))return;team.unshift({s:cur,n:$('name').textContent});team=team.slice(0,30);store();renderTeam();$('save').textContent='Già in squadra';celebrate()});
 $('clear').addEventListener('click',()=>{team=[];store();renderTeam();$('save').textContent='Tieni'});
 function renderAll(){
   if(!team.length){closeAll();return}
@@ -418,22 +424,54 @@ function arrive(from){
     rx.classList.add('squint');setTimeout(()=>rx.classList.remove('squint'),520);
     squeak(true);const b=st.getBoundingClientRect();burst(b.width/2,b.height*.42,7,'cuore')};
 }
-// quando lo tieni, una sua copia vola nella squadra
+// quando lo tieni: festa! salto mortale, coriandoli, cinguettii; poi una sua copia saltella nella squadra
+function confetti(x,y,n){const st=$('stage'),hue=curM?curM.hue:0;
+  for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.6,d=90+Math.random()*110;
+    const el=document.createElement('span');el.className='cf';el.style.left=x+'px';el.style.top=y+'px';
+    el.style.background=`hsl(${(hue+i*47)%360} 85% ${58+(i%3)*8}%)`;
+    el.style.setProperty('--dx',Math.cos(a)*d+'px');el.style.setProperty('--dy',Math.sin(a)*d+'px');
+    el.style.setProperty('--r1',(Math.random()*360-180)+'deg');el.style.setProperty('--r2',(Math.random()*720-360)+'deg');
+    el.style.animationDelay=(i%6)*25+'ms';st.appendChild(el);setTimeout(()=>el.remove(),1800)}}
+function chirps(){[0,330,830].forEach(t=>setTimeout(()=>squeak(true),t))}
+let joyT=0;
+function celebrate(){
+  const st=$('stage'),rx=st.querySelector('.rx'),shw=st.querySelector('.shw'),b=$('strip').querySelector('button[data-i="0"]');
+  if(!rx||still()||!document.body.animate){return}
+  if(b)b.style.opacity='0';
+  clearTimeout(joyT);taps=[];
+  rx.classList.remove(...REACT,'r-dizzy','r-squish','r-joy');void rx.offsetWidth;rx.classList.add('r-joy');
+  rx.classList.add('squint');setTimeout(()=>rx.classList.remove('squint'),280);
+  if(shw)shw.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.1)',opacity:1,offset:.14},{transform:'scale(.55)',opacity:.35,offset:.58},{transform:'scale(1.1)',opacity:1,offset:.82},{transform:'scale(1)',opacity:1}],{duration:1000,easing:'cubic-bezier(.4,0,.3,1)'});
+  chirps();
+  const r=st.getBoundingClientRect();
+  setTimeout(()=>confetti(r.width/2,r.height*.3,26),420);
+  setTimeout(()=>burst(r.width/2,r.height*.78,6,'stella'),830);
+  joyT=setTimeout(()=>{rx.classList.remove('r-joy');flyToTeam()},1020);
+}
 function flyToTeam(){
   const src=$('stage').querySelector('.art'),b=$('strip').querySelector('button[data-i="0"]');
-  if(!src||!b||still()||!document.body.animate)return;
+  if(!src||!b||still()||!document.body.animate){if(b)b.style.opacity='';return}
   $('strip').scrollLeft=0;
   const from=src.getBoundingClientRect(),to=b.querySelector('svg').getBoundingClientRect();
   const g=document.createElement('div');g.className='ghostfly';g.innerHTML=monster(cur,false).svg;
   Object.assign(g.style,{left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px'});
   document.body.appendChild(g);b.style.opacity='0';
-  const s=to.width/from.width,dx=to.left-from.left,dy=to.top-from.top;
+  const s=to.width/from.width,dx=to.left-from.left,dy=to.top-from.top,sm=Math.max(s,.45);
+  // prima si rimpicciolisce sul posto, poi saltella fino alla squadra
+  // un mini-clone spunta sopra la testa e saltella fino alla squadra
+  const c0=k=>`translate(${from.width*(1-k)/2}px,${from.height*(1-k)/2}px) scale(${k})`;
   const a=g.animate([
-    {transform:'none'},
-    {transform:`translate(${dx*.45}px,${Math.min(dy,0)*.45-70}px) scale(${(1+s)/2}) rotate(-10deg)`,offset:.45},
-    {transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:640,easing:'cubic-bezier(.4,0,.3,1)'});
+    {transform:c0(.08),opacity:0},
+    {transform:`translate(${from.width*(1-sm)/2}px,${-from.height*sm*.35}px) scale(${sm})`,opacity:1,offset:.28,easing:'cubic-bezier(.3,0,.4,1)'},
+    {transform:`translate(${dx*.5+from.width*(1-sm)/4}px,${Math.min(dy,0)*.5-90}px) scale(${(sm+s)/2}) rotate(-12deg)`,offset:.62},
+    {transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:900,easing:'cubic-bezier(.45,0,.3,1)'});
+  const hue=curM?curM.hue:0;let k=0;
+  const tr=setInterval(()=>{const q=g.getBoundingClientRect();if(!q.width)return;k++;
+    const el=document.createElement('span');el.className='trail';el.style.left=q.left+q.width/2+'px';el.style.top=q.top+q.height*.6+'px';
+    el.innerHTML=`<svg viewBox="0 0 24 24" width="14" height="14" fill="hsl(${(hue+k*40)%360} 90% 65%)">${SHAPES.stella}</svg>`;
+    document.body.appendChild(el);setTimeout(()=>el.remove(),650)},55);
   const rx=$('stage').querySelector('.rx');rx.classList.add('squint');setTimeout(()=>rx.classList.remove('squint'),420);
-  a.onfinish=()=>{g.remove();b.style.opacity='';squeak(true);
+  a.onfinish=()=>{clearInterval(tr);g.remove();b.style.opacity='';squeak(true);
     b.animate([{transform:'scale(1)'},{transform:'scale(1.2)'},{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:420,easing:'ease-out'})};
 }
 function react(x,y){
