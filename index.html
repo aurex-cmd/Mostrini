@@ -258,7 +258,7 @@ function ettore(live){
   // palpebre: appaiono un attimo per far sbattere gli occhi (e restano chiuse quando strizza)
   const lid=(x,y,r)=>`<g class="lid"><circle cx="${f(x)}" cy="${f(y)}" r="${f(r+3)}" fill="rgb(168,126,115)" filter="url(#${id}e)"/><path d="M${f(x-r)},${f(y+1)} Q${f(x)},${f(y+r*.7)} ${f(x+r)},${f(y+1)}" stroke="#2a1a16" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
   const face=`<defs><filter id="${id}e" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><g class="lids${live?' lidblink':''}">${lid(x0+465.1*s,y0+304.3*s,17.3)}${lid(x0+622.4*s,y0+301*s,16.6)}</g>`;
-  const shadow=`<filter id="${id}b"><feGaussianBlur stdDeviation="6"/></filter><ellipse cx="200" cy="406" rx="125" ry="9" fill="#000" opacity=".14" filter="url(#${id}b)"/>`;
+  const shadow=`<filter id="${id}b" x="-30%" y="-250%" width="160%" height="600%"><feGaussianBlur stdDeviation="6"/></filter><ellipse cx="200" cy="406" rx="125" ry="9" fill="#000" opacity=".14" filter="url(#${id}b)"/>`;
   const svg=`<svg ${VB}><defs></defs>${shadow}${art}</svg>`;
   const html=live?`<svg class="shw" ${VB} style="transform-origin:50% ${f(406/4.3)}%">${shadow}</svg><div class="mon"><div class="ent" style="transform-origin:50% ${f(404/4.3)}%"><div class="rx" style="--ob:${f(404/4.3)}%;--oc:${f(222/4.3)}%"><svg class="art" ${VB}>${art}</svg><svg class="face" ${VB}>${face}</svg></div></div></div>`:'';
   return{svg,html,name:'Ettore',traits:['Sornione','Regale'],role:'Gatto. Il vero capo di tutti i mostrini',hue:20,head:[f(x0+543*s),68],hat:false};
@@ -326,20 +326,20 @@ function monster(seed,live){
   let back='',front='';
   const g=`url(#${id}c)`;
   if(topX==='ears'){const ry=Rad*R(.42,.6),rx=Rad*R(.14,.2);for(const k of[-1,1]){const [x,y]=pt(-Math.PI/2+k*R(.32,.5)),d=k*R(6,24),ex=x+k*ry*.25,ey=y-ry*.7;
-    back+=`<ellipse cx="${f(ex)}" cy="${f(ey)}" rx="${f(rx)}" ry="${f(ry)}" fill="${g}" transform="rotate(${f(d)} ${f(ex)} ${f(ey)})"/><ellipse cx="${f(ex)}" cy="${f(ey+ry*.1)}" rx="${f(rx*.45)}" ry="${f(ry*.65)}" fill="hsl(345 90% 80%)" opacity=".55" transform="rotate(${f(d)} ${f(ex)} ${f(ey)})"/>`}}
+    back+=`<ellipse cx="${f(ex)}" cy="${f(ey)}" rx="${f(rx)}" ry="${f(ry)}" fill="${g}" transform="rotate(${f(d)} ${f(ex)} ${f(ey)})"/><ellipse cx="${f(ex)}" cy="${f(ey+ry*.1)}" rx="${f(rx*.45)}" ry="${f(ry*.65)}" fill="hsl(335 85% 82%)" opacity=".85" transform="rotate(${f(d)} ${f(ex)} ${f(ey)})"/>`}}
   if(topX==='horns'){const h=R(28,44),w=R(10,15);for(const k of[-1,1]){const [x,y]=pt(-Math.PI/2+k*R(.4,.6));
     back+=`<path d="M${f(x-w)},${f(y+10)} L${f(x+w)},${f(y+10)} L${f(x+k*w)},${f(y-h)}Z" fill="hsl(45 80% 92%)" stroke="hsl(45 80% 92%)" stroke-width="9" stroke-linejoin="round"/>`}}
   if(topX==='antennae'){const L=R(42,62);for(const k of[-1,1]){const [x,y]=pt(-Math.PI/2+k*R(.25,.4)),tx=x+k*R(12,30),ty=y-L;
-    back+=`<path d="M${f(x)},${f(y+8)} Q${f(x)},${f(ty+10)} ${f(tx)},${f(ty)}" stroke="${dark}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="${f(tx)}" cy="${f(ty)}" r="10" fill="${acc}"/>`}}
+    back+=`<path d="M${f(x)},${f(y+8)} Q${f(x)},${f(ty+10)} ${f(tx)},${f(ty)}" stroke="${dark}" stroke-width="7.5" fill="none" stroke-linecap="round"/><circle cx="${f(tx)}" cy="${f(ty)}" r="11" fill="${acc}"/>`}}
   if(topX==='leaf'){const lx=cx+R(-10,10);back+=`<path d="M${f(lx)},${f(top+8)} q2,-14 -2,-26" stroke="hsl(25 45% 30%)" stroke-width="6" fill="none" stroke-linecap="round"/>`;
     front+=`<ellipse cx="${f(lx+16)}" cy="${f(top-16)}" rx="17" ry="8" fill="hsl(105 55% 48%)" transform="rotate(-28 ${f(lx+16)} ${f(top-16)})"/>`}
   if(topX==='tuft'){const y0=top-R(22,40),x0=cx-R(30,50),a=R(7,11);let d=`M${f(x0)},${f(y0)}`;for(let i=0;i<4;i++)d+=` q12,${i%2?a*2:-a*2} 24,0`;front+=`<path d="${d}" stroke="#151515" stroke-width="7" fill="none" stroke-linecap="round"/>`}
   if(botX==='legs'){const L=R(26,44),sw=R(9,14),gx=W*R(.2,.36);for(const k of[-1,1]){const x=cx+k*gx;
-    back+=`<path d="M${f(x)},${f(bot-20)} L${f(x)},${f(bot+L)}" stroke="${dark}" stroke-width="${f(sw)}" stroke-linecap="round"/><ellipse cx="${f(x+k*6)}" cy="${f(bot+L+2)}" rx="${f(sw*1.1)}" ry="${f(sw*.6)}" fill="${dark}"/>`}}
+    back+=`<path d="M${f(x)},${f(bot-20)} L${f(x)},${f(bot+L)}" stroke="${dark}" stroke-width="${f(sw*1.35)}" stroke-linecap="round"/><ellipse cx="${f(x+k*7)}" cy="${f(bot+L+2)}" rx="${f(sw*1.35)}" ry="${f(sw*.78)}" fill="${dark}"/>`}}
   if(botX==='tentacles'){const n=Math.floor(R(3,6)),L=R(34,52);for(let i=0;i<n;i++){const x=cx+(i-(n-1)/2)*W*.9/n,a=R(6,10)*(i%2?1:-1);
-    back+=`<path d="M${f(x)},${f(bot-24)} q${f(a)},${f(L*.4)} 0,${f(L*.7)} t0,${f(L*.6)}" stroke="hsl(${(h1+15)%360} 80% 70%)" stroke-width="6" fill="none" stroke-linecap="round"/>`}}
+    back+=`<path d="M${f(x)},${f(bot-24)} q${f(a)},${f(L*.4)} 0,${f(L*.7)} t0,${f(L*.6)}" stroke="hsl(${(h1+15)%360} 80% 70%)" stroke-width="8" fill="none" stroke-linecap="round"/>`}}
   if(arms){const up=ch(.5);for(const k of[-1,1]){const [x,y]=pt(k>0?.15:Math.PI-.15),ex=x+k*R(26,40),ey=y+(up?-R(20,40):R(14,30));
-    back+=`<path d="M${f(x-k*10)},${f(y)} Q${f(x+k*20)},${f(y)} ${f(ex)},${f(ey)}" stroke="${dark}" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="${f(ex)}" cy="${f(ey)}" r="8" fill="${dark}"/>`}}
+    back+=`<path d="M${f(x-k*10)},${f(y)} Q${f(x+k*20)},${f(y)} ${f(ex)},${f(ey)}" stroke="${dark}" stroke-width="11.5" fill="none" stroke-linecap="round"/><circle cx="${f(ex)}" cy="${f(ey)}" r="9.5" fill="${dark}"/>`}}
 
   if(extra==='festa'){const x=cx+A(-20,20),d=A(-16,16),c=`hsl(${(h1+150)%360} 85% 62%)`;
     front+=`<g transform="translate(${f(x)} ${f(top+12)}) rotate(${f(d)})"><path d="M-25,0 L25,0 L0,-62Z" fill="${c}" stroke="${c}" stroke-width="6" stroke-linejoin="round"/><path d="M-16,-20 L16,-20 M-9,-38 L9,-38" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/><circle cy="-66" r="10" fill="#fff"/></g>`}
@@ -366,12 +366,12 @@ function monster(seed,live){
     ?`<circle cx="${f(px)}" cy="${f(py)}" r="${f(e*.6)}" fill="${irisC}"/><circle cx="${f(px)}" cy="${f(py)}" r="${f(e*.32)}" fill="#141414"/><circle cx="${f(px-e*.2)}" cy="${f(py-e*.22)}" r="${f(e*.15)}" fill="#fff"/>`
     :`<circle cx="${f(px)}" cy="${f(py)}" r="${f(e*.5)}" fill="#161616"/><circle cx="${f(px-e*.17)}" cy="${f(py-e*.2)}" r="${f(e*.15)}" fill="#fff"/>`;
   const eye=(i)=>{const k=i===0?-1:1;switch(style){
-    case'dot':return`<circle r="${f(e)}" fill="#fff"/>`+(pup?dotPup():'');
+    case'dot':return`<circle r="${f(e)}" fill="url(#${id}ew)"/>`+(pup?dotPup():'');
     case'pill':{const qx=lx*e*.1,qy=ly*e*.5,inner=pup==='iride'
         ?`<ellipse cx="${f(qx)}" cy="${f(qy)}" rx="${f(e*.36)}" ry="${f(e*.48)}" fill="${irisC}"/><ellipse cx="${f(qx)}" cy="${f(qy)}" rx="${f(e*.2)}" ry="${f(e*.28)}" fill="#141414"/><circle cx="${f(qx-e*.1)}" cy="${f(qy-e*.18)}" r="${f(e*.1)}" fill="#fff"/>`
         :`<ellipse cx="${f(qx)}" cy="${f(qy)}" rx="${f(e*.3)}" ry="${f(e*.42)}" fill="#161616"/><circle cx="${f(qx-e*.1)}" cy="${f(qy-e*.18)}" r="${f(e*.1)}" fill="#fff"/>`;
-      return`<g transform="rotate(${cnt===2?k*-12:0})"><rect x="${f(-e*.45)}" y="${f(-e)}" width="${f(e*.9)}" height="${f(e*2)}" rx="${f(e*.45)}" fill="#fff"/>${pup?inner:''}</g>`}
-    case'googly':return`<circle r="${f(e*1.15)}" fill="#fff"/><circle cx="${f(lx*e*.45)}" cy="${f(ly*e*.45)}" r="${f(e*.62)}" fill="#161616"/><circle cx="${f(lx*e*.45-e*.2)}" cy="${f(ly*e*.45-e*.22)}" r="${f(e*.18)}" fill="#fff"/>`;
+      return`<g transform="rotate(${cnt===2?k*-12:0})"><rect x="${f(-e*.45)}" y="${f(-e)}" width="${f(e*.9)}" height="${f(e*2)}" rx="${f(e*.45)}" fill="url(#${id}ew)"/>${pup?inner:''}</g>`}
+    case'googly':return`<circle r="${f(e*1.15)}" fill="url(#${id}ew)"/><circle cx="${f(lx*e*.45)}" cy="${f(ly*e*.45)}" r="${f(e*.62)}" fill="#161616"/><circle cx="${f(lx*e*.45-e*.2)}" cy="${f(ly*e*.45-e*.22)}" r="${f(e*.18)}" fill="#fff"/>`;
     case'black':return`<circle r="${f(e*.8)}" fill="#161616"/><circle cx="${f(-e*.25)}" cy="${f(-e*.3)}" r="${f(e*.24)}" fill="#fff"/>`;
     case'sleepy':return`<path d="M${f(-e*.7)},0 L${f(e*.7)},${f(e*.08)}" stroke="#fff" stroke-width="${f(e*.38)}" stroke-linecap="round"/>`;
     default:return`<path d="M${f(-e*.7)},${f(e*.25)} Q0,${f(-e*.75)} ${f(e*.7)},${f(e*.25)}" stroke="#1d1d1d" stroke-width="${f(e*.3)}" fill="none" stroke-linecap="round"/>`}};
@@ -381,7 +381,7 @@ function monster(seed,live){
   let mouth=pick(['none','none','smile','o','grin','frown','cat','smile']);const mw=Rad*R(.08,.15),my=ey+e*R(1.7,2.4),mx=cx+shift;
   if(v()<.45)mouth=vpick(['dentini','linguaccia','zigzag','zanne','sorrisone','smorfia']);
   const zz=[...Array(7)].map((_,i)=>`${f(mx-mw+i*mw/3)},${f(my+(i%2?mw*.2:-mw*.05))}`).join(' L');
-  const ms=`stroke="#2a1520" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+  const ms=`stroke="#2a1520" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
   face+={none:'',
     smile:`<path d="M${f(mx-mw)},${f(my)} Q${f(mx)},${f(my+mw*.9)} ${f(mx+mw)},${f(my)}" ${ms}/>`,
     o:`<ellipse cx="${f(mx)}" cy="${f(my+4)}" rx="${f(mw*.4)}" ry="${f(mw*.5)}" fill="#2a1520"/>`,
@@ -394,19 +394,21 @@ function monster(seed,live){
     zanne:`<path d="M${f(mx-mw)},${f(my)} Q${f(mx)},${f(my+mw*1.3)} ${f(mx+mw)},${f(my)}Z" fill="#2a1520" stroke="#2a1520" stroke-width="3" stroke-linejoin="round"/>${[-1,1].map(k=>`<path d="M${f(mx+k*mw*.55-mw*.15)},${f(my+1)} L${f(mx+k*mw*.55+mw*.15)},${f(my+1)} L${f(mx+k*mw*.5)},${f(my+mw*.45)}Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`).join('')}`,
     sorrisone:`<path d="M${f(mx-mw*1.25)},${f(my)} Q${f(mx)},${f(my+mw*1.9)} ${f(mx+mw*1.25)},${f(my)}Z" fill="#2a1520" stroke="#2a1520" stroke-width="3" stroke-linejoin="round"/><path d="M${f(mx-mw*1.05)},${f(my+2)} L${f(mx+mw*1.05)},${f(my+2)} Q${f(mx+mw*.8)},${f(my+mw*.32)} ${f(mx+mw*.7)},${f(my+mw*.32)} L${f(mx-mw*.7)},${f(my+mw*.32)} Q${f(mx-mw*.8)},${f(my+mw*.32)} ${f(mx-mw*1.05)},${f(my+2)}Z" fill="#fff"/><ellipse cx="${f(mx)}" cy="${f(my+mw*.68)}" rx="${f(mw*.45)}" ry="${f(mw*.2)}" fill="#ff7a8c"/>`,
     smorfia:`<path d="M${f(mx-mw*.85)},${f(my+mw*.15)} Q${f(mx+mw*.2)},${f(my+mw*.4)} ${f(mx+mw)},${f(my-mw*.25)}" ${ms}/>`}[mouth];
-  if(ch(.4)){const cxk=(cnt===1?e*1.1:gap)+e*.9;for(const k of[-1,1])face+=`<ellipse cx="${f(mx+k*cxk)}" cy="${f(my-2)}" rx="${f(e*.7)}" ry="${f(e*.42)}" fill="hsl(350 95% 72%)" opacity=".5"/>`}
+  if(ch(.4)){const cxk=(cnt===1?e*1.1:gap)+e*.9;for(const k of[-1,1])face+=`<ellipse cx="${f(mx+k*cxk)}" cy="${f(my-2)}" rx="${f(e*.7)}" ry="${f(e*.42)}" fill="hsl(338 90% 80%)" opacity=".82"/>`}
 
   if(extra==='occhiali'){const rr=e*(style==='googly'?1.75:1.6),ps=xs.map((x,i)=>[cx+x+shift,ey-(cnt===3&&i===1?e*.9:0)]),fc=ar()<.5?'#1d1d1d':`hsl(${(h1+180)%360} 70% 40%)`;
     face+=`<g fill="none" stroke="${fc}" stroke-width="5">${ps.map(([x,y])=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr)}" fill="#fff" fill-opacity=".18"/>`).join('')}${ps.slice(1).map(([x,y],i)=>`<path d="M${f(ps[i][0]+rr)},${f(ps[i][1]-2)} Q${f((ps[i][0]+x)/2)},${f(Math.min(y,ps[i][1])-8)} ${f(x-rr)},${f(y-2)}" stroke-linecap="round"/>`).join('')}</g>`}
   const defsArt=`
 <radialGradient id="${id}c" cx="${f(R(.32,.6))}" cy="${f(R(.25,.42))}" r=".8"><stop offset="0" stop-color="${light}"/><stop offset=".45" stop-color="${mid}"/><stop offset="1" stop-color="${edge}"/></radialGradient>
-<filter id="${id}w" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="${fur?.6:.018}" numOctaves="2" seed="${nseed}"/><feDisplacementMap in="SourceGraphic" scale="${fur?11:f(wob)}" xChannelSelector="R" yChannelSelector="G"/></filter>
-<filter id="${id}g"><feTurbulence type="fractalNoise" baseFrequency="1.1" seed="${nseed}"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 14 0 0 0 -8.7"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+<filter id="${id}w" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="${fur?.95:.018}" numOctaves="${fur?3:2}" seed="${nseed}"/><feDisplacementMap in="SourceGraphic" scale="${fur?9:f(wob)}" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="${id}g"><feTurbulence type="fractalNoise" baseFrequency="1.45" seed="${nseed}"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 14 0 0 0 -8.7"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+<radialGradient id="${id}ao" cx=".45" cy=".28" r=".85"><stop offset=".5" stop-color="hsl(${f(h2)} ${s}% 26%)" stop-opacity="0"/><stop offset="1" stop-color="hsl(${f(h2)} ${s}% 26%)" stop-opacity=".5"/></radialGradient>
+<filter id="${id}v" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="b"/><feDiffuseLighting in="b" surfaceScale="3.2" diffuseConstant="1" lighting-color="#fff" result="d"><feDistantLight azimuth="228" elevation="56"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="1.2" result="l"/><feSpecularLighting in="b" surfaceScale="3.2" specularConstant=".13" specularExponent="12" lighting-color="#fff" result="s"><feDistantLight azimuth="228" elevation="58"/></feSpecularLighting><feComposite in="l" in2="s" operator="arithmetic" k2="1" k3="1" result="o"/><feComposite in="o" in2="SourceAlpha" operator="in"/></filter>
 `;
-  const defsFace=`<filter id="${id}s" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-opacity=".18"/></filter>`;
+  const defsFace=`<radialGradient id="${id}ew" cx=".42" cy=".36" r=".72"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="hsl(225 22% 84%)"/></radialGradient><filter id="${id}s" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-opacity=".18"/></filter>`;
   const shY=Math.min(420,(botX==='legs'?bot+48:botX?bot+54:bot)+10);
-  const shadow=`<filter id="${id}b"><feGaussianBlur stdDeviation="6"/></filter><ellipse cx="200" cy="${f(shY)}" rx="${f(W*.75)}" ry="9" fill="#000" opacity=".13" filter="url(#${id}b)"/>`;
-  const art=`${back}<g filter="url(#${id}w)"><path d="${body}" fill="${g}"/><path d="${body}" fill="#fff" opacity=".5" filter="url(#${id}g)"/></g>${front}`;
+  const shadow=`<filter id="${id}b" x="-30%" y="-250%" width="160%" height="600%"><feGaussianBlur stdDeviation="6"/></filter><ellipse cx="200" cy="${f(shY)}" rx="${f(W*.75)}" ry="9" fill="#000" opacity=".13" filter="url(#${id}b)"/>`;
+  const art=`<g filter="url(#${id}v)">${back}</g><g filter="url(#${id}w)"><path d="${body}" fill="${g}"/><path d="${body}" fill="url(#${id}ao)"/><path d="${body}" fill="#fff" opacity=".5" filter="url(#${id}g)"/></g>${front}`;
   const VB='viewBox="0 0 400 430" xmlns="http://www.w3.org/2000/svg"';
   const footY=botX==='legs'?bot+46:bot;
   // miniatura: un solo svg statico
