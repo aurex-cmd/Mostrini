@@ -326,9 +326,19 @@ function monster(seed,live){
   let e=Rad*R(.1,.15)*(cnt===1?1.5:cnt===3?.8:1);
   const gap=W*R(.2,.34)*(cnt===3?1.15:1),ey=cy-Rad*sy*R(.06,.28),shift=R(-10,10),lx=R(-1,1),ly=R(-.6,.6);
   const xs=cnt===1?[0]:cnt===2?[-gap,gap]:[-gap,0,gap];
+  // pupille: un generatore a parte decide se gli occhi bianchi ne hanno (così il resto del mostro non cambia)
+  const pr=rng(hash(seed+'~pup')),pup=pr()<.72?(pr()<.38?'iride':'pupilla'):null;
+  const irisC=['hsl(28 60% 38%)','hsl(205 75% 50%)','hsl(140 50% 40%)','hsl(42 85% 50%)','hsl(275 55% 55%)'][Math.floor(pr()*5)];
+  const px=lx*e*.36,py=ly*e*.36;
+  const dotPup=()=>pup==='iride'
+    ?`<circle cx="${f(px)}" cy="${f(py)}" r="${f(e*.6)}" fill="${irisC}"/><circle cx="${f(px)}" cy="${f(py)}" r="${f(e*.32)}" fill="#141414"/><circle cx="${f(px-e*.2)}" cy="${f(py-e*.22)}" r="${f(e*.15)}" fill="#fff"/>`
+    :`<circle cx="${f(px)}" cy="${f(py)}" r="${f(e*.5)}" fill="#161616"/><circle cx="${f(px-e*.17)}" cy="${f(py-e*.2)}" r="${f(e*.15)}" fill="#fff"/>`;
   const eye=(i)=>{const k=i===0?-1:1;switch(style){
-    case'dot':return`<circle r="${f(e)}" fill="#fff"/>`;
-    case'pill':return`<rect x="${f(-e*.45)}" y="${f(-e)}" width="${f(e*.9)}" height="${f(e*2)}" rx="${f(e*.45)}" fill="#fff" transform="rotate(${cnt===2?k*-12:0})"/>`;
+    case'dot':return`<circle r="${f(e)}" fill="#fff"/>`+(pup?dotPup():'');
+    case'pill':{const qx=lx*e*.1,qy=ly*e*.5,inner=pup==='iride'
+        ?`<ellipse cx="${f(qx)}" cy="${f(qy)}" rx="${f(e*.36)}" ry="${f(e*.48)}" fill="${irisC}"/><ellipse cx="${f(qx)}" cy="${f(qy)}" rx="${f(e*.2)}" ry="${f(e*.28)}" fill="#141414"/><circle cx="${f(qx-e*.1)}" cy="${f(qy-e*.18)}" r="${f(e*.1)}" fill="#fff"/>`
+        :`<ellipse cx="${f(qx)}" cy="${f(qy)}" rx="${f(e*.3)}" ry="${f(e*.42)}" fill="#161616"/><circle cx="${f(qx-e*.1)}" cy="${f(qy-e*.18)}" r="${f(e*.1)}" fill="#fff"/>`;
+      return`<g transform="rotate(${cnt===2?k*-12:0})"><rect x="${f(-e*.45)}" y="${f(-e)}" width="${f(e*.9)}" height="${f(e*2)}" rx="${f(e*.45)}" fill="#fff"/>${pup?inner:''}</g>`}
     case'googly':return`<circle r="${f(e*1.15)}" fill="#fff"/><circle cx="${f(lx*e*.45)}" cy="${f(ly*e*.45)}" r="${f(e*.62)}" fill="#161616"/><circle cx="${f(lx*e*.45-e*.2)}" cy="${f(ly*e*.45-e*.22)}" r="${f(e*.18)}" fill="#fff"/>`;
     case'black':return`<circle r="${f(e*.8)}" fill="#161616"/><circle cx="${f(-e*.25)}" cy="${f(-e*.3)}" r="${f(e*.24)}" fill="#fff"/>`;
     case'sleepy':return`<path d="M${f(-e*.7)},0 L${f(e*.7)},${f(e*.08)}" stroke="#fff" stroke-width="${f(e*.38)}" stroke-linecap="round"/>`;
