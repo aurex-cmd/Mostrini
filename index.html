@@ -78,22 +78,6 @@ body{margin:0;background:var(--phone);color:var(--ink);font:16px/1.55 Figtree,sy
 .cfp{position:absolute;left:0;top:0;will-change:transform,opacity;backface-visibility:visible}
 .hat{position:absolute;pointer-events:none;width:22%;transform:translate(-50%,-92%);z-index:2}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-.zl{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 50%}
-.zl>.snap{position:absolute;inset:0;width:100%;height:100%;visibility:hidden;pointer-events:none}
-.stage.snapping .zl>.snap{visibility:visible}
-.stage.snapping .zl>.mon,.stage.snapping .zl>.shw{visibility:hidden}
-.stage.zoomed .mon,.stage.zoomed .shw{animation:none}
-.stage.zoomed{touch-action:none}
-/* zoom: il mostro ingrandito diventa lo sfondo, scritte e pulsanti restano sopra */
-.bar,.side,.team,.how{position:relative;z-index:1}
-body.mz .bar,body.mz .info,body.mz .team-h{text-shadow:0 0 14px var(--phone),0 0 4px var(--phone),0 0 2px var(--phone)}
-body.mz .chips span,body.mz .chips>*{box-shadow:0 2px 10px rgba(0,0,0,.12)}
-.stage.zoomed .mon,.stage.zoomed .ent,.stage.zoomed .rx{will-change:auto}
-.stage.pinching .zl{will-change:transform}
-.stage.easing .zl{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
-.z1{position:absolute;right:26px;bottom:10px;z-index:5;height:34px;min-width:44px;padding:0 12px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font:600 14px Figtree,sans-serif;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
-.stage.zoomed .z1{opacity:.85;pointer-events:auto}
-@media(min-width:921px){.z1{right:10px}}
 .stage .hat svg{position:static;display:block;width:100%;height:auto;overflow:visible}
 .trail{position:fixed;z-index:29;width:14px;height:14px;margin:-7px 0 0 -7px;pointer-events:none;animation:trail .6s ease-out forwards}
 @keyframes trail{from{transform:scale(1) rotate(0);opacity:.95}to{transform:scale(.2) rotate(90deg) translateY(10px);opacity:0}}
@@ -431,10 +415,10 @@ const MAXT=999,STRIP=24; // squadra fino a 999 mostri; nella striscia se ne vedo
 const store=()=>{try{localStorage.setItem('mostrini-team',JSON.stringify(team))}catch(e){}};
 const rand=()=>{let r;do r=Math.random().toString(36).slice(2,8);while(r.length<6||!/\d/.test(r));return r};
 
-function show(seed,label,from){zoomReset(true);
+function show(seed,label,from){
   cur=seed;custom=label||'';
   const m=monster(seed,true);
-  $('stage').innerHTML='<div class="zl">'+m.html+'<canvas class="snap" aria-hidden="true"></canvas></div>';curM=m;snapReady=false;snapLater(250);
+  $('stage').innerHTML=m.html;curM=m;
   if(from)arrive(from);else $('stage').querySelector('.ent').classList.add('pop');
   document.documentElement.style.setProperty('--h',m.hue);
   $('name').textContent=custom||m.name;
@@ -561,7 +545,7 @@ function sparkleRing(x,y,n){const L=partyLayer();for(let i=0;i<n;i++){const a=i/
 function hatSVG(h){const c=`hsl(${(h+150)%360} 85% 60%)`,c2=`hsl(${(h+40)%360} 95% 62%)`;
   return`<svg viewBox="-30 -80 60 84"><path d="M-25,0 L25,0 L0,-66Z" fill="${c}" stroke="${c}" stroke-width="6" stroke-linejoin="round"/><path d="M-17,-18 L17,-18 M-10,-38 L10,-38" stroke="${c2}" stroke-width="6" stroke-linecap="round"/><circle cy="-70" r="10" fill="#fff"/><circle cx="-8" cy="-8" r="3" fill="#fff" opacity=".8"/><circle cx="9" cy="-28" r="3" fill="#fff" opacity=".8"/></svg>`}
 let joyT=[];
-function celebrate(){zoomReset(true);
+function celebrate(){
   const st=$('stage'),rx=st.querySelector('.rx'),shw=st.querySelector('.shw'),b=$('strip').querySelector('button[data-i="0"]');
   if(!rx||still()||!document.body.animate)return;
   if(b)b.style.opacity='0';
@@ -629,52 +613,10 @@ function react(x,y){
   squeak(r!=='r-no'&&r!=='r-dizzy');
   burst(x,y,r==='r-puff'?9:6);
 }
-// zoom solo sul mostro. Durante il gesto si muove una "fotografia" già pronta del mostro (leggerissima:
-// Safari altrimenti ridisegna i filtri a ogni movimento); a dita ferme torna il disegno vettoriale alla misura vera.
-let Z={z:1,x:0,y:0},C={z:1,x:0,y:0},pinch=null,panP=null,gest=false,raf=0,easeT=0,snapReady=false,snapTok=0,snapT=0,SW=0,SH=0;
-const stEl=()=>$('stage'),zlEl=()=>$('stage').querySelector('.zl');
-function snapLater(ms){clearTimeout(snapT);snapT=setTimeout(makeSnap,ms)}
-function makeSnap(){const zl=zlEl();if(!zl||!curM)return;const cv=zl.querySelector('.snap'),w=stEl().offsetWidth,h=stEl().offsetHeight;if(!w||snapReady)return;
-  const sc=Math.min(2200/Math.max(w,h),Math.max(2,(devicePixelRatio||1)*2)),tok=++snapTok,img=new Image();
-  img.onload=()=>{if(tok!==snapTok||!cv.isConnected)return;const c2=document.createElement('canvas');c2.width=Math.round(w*sc);c2.height=Math.round(h*sc);
-    c2.getContext('2d').drawImage(img,0,0,c2.width,c2.height);cv.width=c2.width;cv.height=c2.height;cv.getContext('2d').drawImage(c2,0,0);snapReady=true};
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(curM.svg)}
-function layoutC(){const zl=zlEl();if(!zl)return;const w=stEl().offsetWidth,h=stEl().offsetHeight;
-  if(C.z<=1.0001&&!C.x&&!C.y){zl.style.left=zl.style.top=zl.style.width=zl.style.height=''}
-  else{zl.style.left=((w-w*C.z)/2+C.x).toFixed(1)+'px';zl.style.top=((h-h*C.z)/2+C.y).toFixed(1)+'px';zl.style.width=(w*C.z).toFixed(1)+'px';zl.style.height=(h*C.z).toFixed(1)+'px'}}
-function zoomPaint(){raf=0;const zl=zlEl(),st=stEl();if(!zl)return;
-  const k=Z.z/C.z,tx=Z.x-C.x,ty=Z.y-C.y;zl.style.transform=(k===1&&!tx&&!ty)?'':`translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${k.toFixed(4)})`;
-  const on=Z.z>1.02||C.z>1.02;if(st.classList.contains('zoomed')!==on){st.classList.toggle('zoomed',on);document.body.classList.toggle('mz',on)}
-  if(on&&!st.querySelector('.z1'))st.insertAdjacentHTML('beforeend','<button class="z1" type="button" aria-label="Torna alla dimensione normale">1×</button>')}
-function zoomApply(){if(!raf)raf=requestAnimationFrame(zoomPaint)}
-function gestStart(){const st=stEl();clearTimeout(easeT);st.classList.remove('easing');st.classList.add('pinching');if(snapReady)st.classList.add('snapping');SW=st.offsetWidth;SH=st.offsetHeight}
-function zoomCommit(){if(raf){cancelAnimationFrame(raf);raf=0}const st=stEl();C={...Z};st.classList.remove('easing');layoutC();zoomPaint();
-  // il disegno vettoriale torna visibile solo dopo essere stato ridisegnato alla misura nuova
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!pinch&&!panP&&!st.classList.contains('easing')){st.classList.remove('snapping','pinching')}}))}
-function zoomReset(now){clearTimeout(easeT);Z={z:1,x:0,y:0};const st=stEl();if(!st)return;
-  if(now||C.z<=1.02){C={...Z};st.classList.remove('easing','pinching','snapping');layoutC();zoomPaint();return}
-  gestStart();st.classList.add('easing');zoomPaint();easeT=setTimeout(zoomCommit,300)}
-function zoomClamp(){const mx=SW*(Z.z-1)/2,my=SH*(Z.z-1)/2;Z.x=Math.max(-mx,Math.min(mx,Z.x));Z.y=Math.max(-my,Math.min(my,Z.y))}
-const dist=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),mid=(a,b)=>[(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2];
-$('stage').addEventListener('touchstart',ev=>{const t=ev.touches;
-  if(t.length===2){gestStart();const b=stEl().getBoundingClientRect(),[mx,my]=mid(t[0],t[1]);
-    pinch={d:dist(t[0],t[1]),z:Z.z,x:Z.x,y:Z.y,cx:mx-b.left-b.width/2,cy:my-b.top-b.height/2,mx,my};panP=null;gest=true}
-  else if(t.length===1&&Z.z>1.02){gestStart();panP={x:t[0].clientX,y:t[0].clientY,ox:Z.x,oy:Z.y}}},{passive:true});
-$('stage').addEventListener('touchmove',ev=>{const t=ev.touches;
-  if(pinch&&t.length>=2){ev.preventDefault();const [mx,my]=mid(t[0],t[1]),nz=Math.max(1,Math.min(5,pinch.z*dist(t[0],t[1])/pinch.d)),k=nz/pinch.z;
-    Z.z=nz;Z.x=pinch.cx-(pinch.cx-pinch.x)*k+(mx-pinch.mx);Z.y=pinch.cy-(pinch.cy-pinch.y)*k+(my-pinch.my);zoomClamp();zoomApply()}
-  else if(panP&&t.length===1){ev.preventDefault();const dx=t[0].clientX-panP.x,dy=t[0].clientY-panP.y;if(Math.hypot(dx,dy)>6)gest=true;
-    Z.x=panP.ox+dx;Z.y=panP.oy+dy;zoomClamp();zoomApply()}},{passive:false});
-$('stage').addEventListener('touchend',ev=>{if(ev.touches.length<2)pinch=null;
-  if(ev.touches.length===1&&Z.z>1.02){const t=ev.touches[0];panP={x:t.clientX,y:t.clientY,ox:Z.x,oy:Z.y}}
-  if(!ev.touches.length){const was=gest;panP=null;if(Z.z<=1.02)zoomReset();else if(was)zoomCommit();else stEl().classList.remove('pinching','snapping');if(gest)setTimeout(()=>gest=false,350)}});
-$('stage').addEventListener('touchcancel',()=>{pinch=panP=null;Z.z>1.02?zoomCommit():zoomReset(true)});
-addEventListener('resize',()=>{if(C.z>1.02)layoutC()});
 // blocca lo zoom di tutta la pagina su iPhone (Safari ignora user-scalable=no)
 for(const g of['gesturestart','gesturechange','gestureend'])document.addEventListener(g,ev=>ev.preventDefault(),{passive:false});
 document.addEventListener('touchmove',ev=>{if(ev.touches.length>1||(ev.scale&&ev.scale!==1))ev.preventDefault()},{passive:false});
-$('stage').addEventListener('click',ev=>{if(ev.target.closest('.z1')){ev.stopPropagation();zoomReset()}},true);
-$('stage').addEventListener('click',ev=>{if(gest||ev.target.closest('.z1'))return;const b=$('stage').getBoundingClientRect();react(ev.clientX?ev.clientX-b.left:b.width/2,ev.clientY?ev.clientY-b.top:b.height*.45)});
+$('stage').addEventListener('click',ev=>{const b=$('stage').getBoundingClientRect();react(ev.clientX?ev.clientX-b.left:b.width/2,ev.clientY?ev.clientY-b.top:b.height*.45)});
 $('stage').addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();const b=$('stage').getBoundingClientRect();react(b.width/2,b.height*.45)}});
 document.addEventListener('keydown',ev=>{if(ev.key==='ArrowRight'&&document.activeElement!==$('q')&&$('allv').hidden&&$('cfm').hidden){$('q').value='';show(rand())}});
 
