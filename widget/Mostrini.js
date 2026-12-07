@@ -213,7 +213,8 @@ return{monster,rand,setOld:a=>{OLDT=new Set(a)}};
 async function renderAll(items, old) {
   const wv = new WebView();
   await wv.loadHTML('<html><body></body></html>');
-  const js = `
+  // l'ultima espressione deve restituire un valore semplice: una Promise darebbe «tipo non supportato»
+  const js = `{
   const L=(${LIB.toString()})();
   L.setOld(${JSON.stringify(old)});
   const items=${JSON.stringify(items)};
@@ -229,7 +230,9 @@ async function renderAll(items, old) {
       out.push({s:seed,n:it.n||m.name,role:m.role,hue:m.hue,png:c.toDataURL('image/png').split(',')[1]});
     }
     completion(out);
-  }catch(e){completion({error:String(e)})}})();`;
+  }catch(e){completion({error:String(e)})}})();
+  }
+  0;`;
   const res = await wv.evaluateJavaScript(js, true);
   if (!res || res.error) throw new Error(res ? res.error : 'nessun risultato');
   return res;
