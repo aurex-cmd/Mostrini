@@ -13,7 +13,7 @@ const APP_URL = 'https://aurex-cmd.github.io/Mostrini/';
 const FM = FileManager.local();
 const DIR = FM.joinPath(FM.documentsDirectory(), 'mostrini');
 const IDX = FM.joinPath(DIR, 'indice.json');
-const MAX_TEAM = 60, N_RANDOM = 24, PX = 300;
+const MAX_TEAM = 60, N_RANDOM = 24, PX = 480, VER = 2;
 
 // ── generatore: stesso codice dell'app, eseguito in una WebView ──
 function LIB() {
@@ -226,8 +226,14 @@ async function renderAll(items, old) {
       const img=new Image();
       await new Promise((ok,ko)=>{img.onload=ok;img.onerror=()=>ko(new Error('svg '+seed));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
       const c=document.createElement('canvas');c.width=W;c.height=H;
-      c.getContext('2d').drawImage(img,0,0,W,H);
-      out.push({s:seed,n:it.n||m.name,role:m.role,hue:m.hue,png:c.toDataURL('image/png').split(',')[1]});
+      const x=c.getContext('2d');x.drawImage(img,0,0,W,H);
+      // ritaglia il mostro: via lo spazio vuoto intorno, così nel widget riempie il riquadro
+      const d=x.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=0,y1=0;
+      for(let y=0;y<H;y++)for(let i=0;i<W;i++)if(d[(y*W+i)*4+3]>60){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}
+      if(x1<x0){x0=0;y0=0;x1=W-1;y1=H-1}
+      const side=Math.round(Math.max(x1-x0,y1-y0)*1.06)+2,q=document.createElement('canvas');q.width=q.height=side;
+      q.getContext('2d').drawImage(c,x0,y0,x1-x0+1,y1-y0+1,Math.round((side-(x1-x0+1))/2),Math.round((side-(y1-y0+1))/2),x1-x0+1,y1-y0+1);
+      out.push({s:seed,n:it.n||m.name,role:m.role,hue:m.hue,png:q.toDataURL('image/png').split(',')[1]});
     }
     completion(out);
   }catch(e){completion({error:String(e)})}})();
@@ -247,6 +253,7 @@ async function saveGroup(idx, key, items, old) {
   if (!FM.fileExists(DIR)) FM.createDirectory(DIR, true);
   for (const x of idx[key] || []) { const p = FM.joinPath(DIR, x.file); if (FM.fileExists(p)) FM.remove(p); }
   const out = await renderAll(items, old);
+  idx.ver = VER;
   idx[key] = out.map((m, i) => {
     const file = `${key}-${i}-${m.s.replace(/[^a-z0-9]/gi, '_')}.png`;
     FM.write(FM.joinPath(DIR, file), Data.fromBase64String(m.png));
@@ -292,16 +299,16 @@ function cell(parent, m, size, withRole) {
   const v = parent.addStack(); v.layoutVertically(); v.centerAlignContent();
   const row = v.addStack(); row.addSpacer();
   const img = row.addImage(FM.readImage(FM.joinPath(DIR, m.file)));
-  img.imageSize = new Size(size, Math.round(size * 430 / 400));
+  img.imageSize = new Size(size, size);
   row.addSpacer();
   const tr = v.addStack(); tr.addSpacer();
-  const t = tr.addText(m.n); t.font = Font.heavyRoundedSystemFont(size > 100 ? 15 : 12);
+  const t = tr.addText(m.n); t.font = Font.heavyRoundedSystemFont(size > 100 ? 14 : 12);
   t.textColor = INK; t.lineLimit = 1; t.minimumScaleFactor = 0.6; t.centerAlignText();
   tr.addSpacer();
   if (withRole) {
     const rr = v.addStack(); rr.addSpacer();
     const r = rr.addText(m.role); r.font = Font.systemFont(10); r.textColor = MUTE;
-    r.lineLimit = 2; r.minimumScaleFactor = 0.8; r.centerAlignText();
+    r.lineLimit = size > 100 ? 1 : 2; r.minimumScaleFactor = 0.7; r.centerAlignText();
     rr.addSpacer();
   }
   return v;
@@ -329,23 +336,22 @@ function buildWidget(idx, family, param) {
   w.setPadding(10, 10, 10, 10);
 
   if (family === 'small') {
-    w.addSpacer();
-    cell(w, picks[0], 100, true);
-    w.addSpacer();
+    w.setPadding(8, 8, 8, 8);
+    cell(w, picks[0], 112, true);
   } else if (family === 'large') {
     const head = w.addText(pool === idx.team ? 'La tua squadra' : 'Mostrini casuali');
     head.font = Font.heavyRoundedSystemFont(17); head.textColor = INK;
     w.addSpacer(6);
     for (let r = 0; r < 2; r++) {
       const row = w.addStack(); row.centerAlignContent();
-      picks.slice(r * 3, r * 3 + 3).forEach((m, i) => { if (i) row.addSpacer(); cell(row, m, 88, true); });
+      picks.slice(r * 3, r * 3 + 3).forEach((m, i) => { if (i) row.addSpacer(); cell(row, m, 96, true); });
       if (r === 0) w.addSpacer(8);
     }
     w.addSpacer();
   } else {
     w.addSpacer();
     const row = w.addStack(); row.centerAlignContent();
-    picks.forEach((m, i) => { if (i) row.addSpacer(); cell(row, m, 84, false); });
+    picks.forEach((m, i) => { if (i) row.addSpacer(); cell(row, m, 96, false); });
     w.addSpacer();
   }
   return w;
@@ -357,7 +363,8 @@ if (config.runsInWidget) {
   Script.setWidget(buildWidget(idx, config.widgetFamily, args.widgetParameter));
 } else {
   try {
-    if (!(idx.random || []).length) await saveGroup(idx, 'random', Array.from({ length: N_RANDOM }, () => ({})), []);
+    if (idx.ver !== VER && (idx.team || []).length) await say('Widget aggiornato', 'Per avere la squadra più grande nel widget, esporta di nuovo dall\'app e scegli «Importa squadra dagli appunti».');
+    if (!(idx.random || []).length || idx.ver !== VER) await saveGroup(idx, 'random', Array.from({ length: N_RANDOM }, () => ({})), []);
     const a = new Alert();
     a.title = 'Mostrini';
     a.message = `Squadra: ${(idx.team || []).length} · Casuali: ${(idx.random || []).length}`;
