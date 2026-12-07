@@ -46,3 +46,14 @@ Tutto è in `index.html`, senza librerie né immagini: i mostri sono disegnati i
 | `manifest.webmanifest` | Nome, icone e colori per installarla come app |
 | `sw.js` | Service worker: la fa funzionare offline |
 | `icon.svg`, `icon-*.png` | Icona dell'app |
+
+## Widget per iPhone (Scriptable)
+
+In `widget/Mostrini.js` c'è uno script per l'app gratuita [Scriptable](https://scriptable.app): mostra sulla Home la tua squadra, oppure mostrini casuali.
+
+1. Copia `widget/Mostrini.js` in iCloud Drive › Scriptable (o incollane il testo in un nuovo script).
+2. Nell'app Mostrini tocca **Esporta** sotto «La tua squadra»: la squadra va negli appunti.
+3. Avvia lo script in Scriptable e scegli **Importa squadra dagli appunti**.
+4. Aggiungi alla Home un widget Scriptable e scegli lo script **Mostrini**. Con il parametro `casuali` mostra sempre mostrini casuali.
+
+Lo script contiene lo stesso generatore dell'app, quindi i mostri escono identici. Dopo aver tenuto nuovi mostri, ripeti Esporta e Importa.

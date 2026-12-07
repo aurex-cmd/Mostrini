@@ -190,7 +190,7 @@ button:focus-visible,input:focus-visible{outline:3px solid hsl(var(--h) 80% 55%)
     </div>
     </div>
     <div class="team">
-      <div class="team-h"><h2>La tua squadra</h2><div><button class="link" id="all" type="button">Vedi tutti</button><button class="link" id="clear" type="button">Svuota</button></div></div>
+      <div class="team-h"><h2>La tua squadra</h2><div><button class="link" id="exp" type="button">Esporta</button><button class="link" id="all" type="button">Vedi tutti</button><button class="link" id="clear" type="button">Svuota</button></div></div>
       <div class="strip" id="strip"></div>
     </div>
     <div class="all" id="allv" hidden role="dialog" aria-label="Tutta la squadra">
@@ -462,7 +462,7 @@ function renderTeam(){
   $('strip').innerHTML=team.length?team.slice(0,STRIP).map((x,i)=>`<button type="button" data-i="${i}" aria-label="${esc(x.n)}">${monster(x.s,false).svg}</button>`).join('')
       +(team.length>STRIP?`<button type="button" class="more" aria-label="Vedi tutti i ${team.length} mostriciattoli">+${team.length-STRIP}</button>`:'')
     :'<p class="empty">Tocca «Tieni» per mettere in squadra il mostriciattolo che ti piace.</p>';
-  $('clear').hidden=!team.length;$('all').hidden=!team.length;
+  $('clear').hidden=!team.length;$('all').hidden=!team.length;$('exp').hidden=!team.length;
   $('all').textContent=`Vedi tutti (${team.length})`;
   if(!$('allv').hidden)renderAll();
 }
@@ -505,6 +505,10 @@ $('grid').addEventListener('click',ev=>{
 });
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('allv').hidden)closeAll()});
 $('strip').addEventListener('click',ev=>{if(ev.target.closest('.more')){openAll();return}const b=ev.target.closest('button[data-i]');if(!b)return;openFromTeam(+b.dataset.i,b.querySelector('svg').getBoundingClientRect())});
+// esporta la squadra negli appunti, per il widget di Scriptable
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e2){return false}}}
+$('exp').addEventListener('click',async()=>{const data=JSON.stringify({mostrini:1,team:team.map(x=>x.v?{s:x.s,n:x.n}:{s:x.s,n:x.n,o:1})});
+  const ok=await copyText(data);$('exp').textContent=ok?'Copiata!':'Copia non riuscita';setTimeout(()=>$('exp').textContent='Esporta',1800)});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('#'+cur);$('copy').textContent='Copiato'}catch(e){$('copy').textContent='#'+cur}setTimeout(()=>$('copy').textContent='Copia seme',1600)});
 // ---- reazioni al tocco ----
 let curM=null,lastR='',taps=[],ac=null;
