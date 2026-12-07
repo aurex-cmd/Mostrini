@@ -56,6 +56,8 @@ body{margin:0;background:var(--phone);color:var(--ink);font:16px/1.55 Figtree,sy
 .rx{transform-origin:50% var(--ob)}
 .eye{transform-box:fill-box;transform-origin:center;transition:transform .12s}
 .squint .eye{animation:none;transform:scaleY(.15)}
+.stage .tent{transform-box:fill-box;transform-origin:50% 0;animation:tent 1.9s ease-in-out infinite}
+@keyframes tent{0%,100%{transform:rotate(-9deg) scaleY(1.04)}25%{transform:rotate(0) scaleY(.86)}50%{transform:rotate(9deg) scaleY(1.04)}75%{transform:rotate(0) scaleY(.92)}}
 .lid{opacity:0}.lidblink .lid{animation:lid 5s 1.3s infinite}@keyframes lid{0%,93%,98%,100%{opacity:0}94%,97%{opacity:1}}.squint .lid{animation:none;opacity:1}
 .r-squish{animation:squish .5s cubic-bezier(.3,1.5,.5,1)}
 @keyframes squish{30%{transform:scale(1.18,.78)}60%{transform:scale(.92,1.1)}}
@@ -82,7 +84,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .stage .hat svg{position:static;display:block;width:100%;height:auto;overflow:visible}
 .trail{position:fixed;z-index:29;width:14px;height:14px;margin:-7px 0 0 -7px;pointer-events:none;animation:trail .6s ease-out forwards}
 @keyframes trail{from{transform:scale(1) rotate(0);opacity:.95}to{transform:scale(.2) rotate(90deg) translateY(10px);opacity:0}}
-@media(prefers-reduced-motion:reduce){.ent,.mon,.shw,.blink{animation:none}.rx{animation:none!important}.pt,#party{display:none}}
+@media(prefers-reduced-motion:reduce){.ent,.mon,.shw,.blink,.stage .tent{animation:none}.rx{animation:none!important}.pt,#party{display:none}}
 .info{text-align:center;padding:0 4px}
 h1{font-size:40px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
 .role{margin:6px 0 0;color:var(--mute);font-size:16px}
@@ -337,7 +339,7 @@ function monster(seed,live){
   if(botX==='legs'){const L=R(26,44),sw=R(9,14),gx=W*R(.2,.36);for(const k of[-1,1]){const x=cx+k*gx;
     back+=`<path d="M${f(x)},${f(bot-20)} L${f(x)},${f(bot+L)}" stroke="${dark}" stroke-width="${f(sw)}" stroke-linecap="round"/><ellipse cx="${f(x+k*6)}" cy="${f(bot+L+2)}" rx="${f(sw*1.1)}" ry="${f(sw*.6)}" fill="${dark}"/>`}}
   if(botX==='tentacles'){const n=Math.floor(R(3,6)),L=R(34,52);for(let i=0;i<n;i++){const x=cx+(i-(n-1)/2)*W*.9/n,a=R(6,10)*(i%2?1:-1);
-    back+=`<path d="M${f(x)},${f(bot-24)} q${f(a)},${f(L*.4)} 0,${f(L*.7)} t0,${f(L*.6)}" stroke="hsl(${(h1+15)%360} 80% 70%)" stroke-width="6" fill="none" stroke-linecap="round"/>`}}
+    back+=`<path class="tent" style="animation-delay:${f(-i*.27)}s" d="M${f(x)},${f(bot-24)} q${f(a)},${f(L*.4)} 0,${f(L*.7)} t0,${f(L*.6)}" stroke="hsl(${(h1+15)%360} 80% 70%)" stroke-width="6" fill="none" stroke-linecap="round"/>`}}
   if(arms){const up=ch(.5);for(const k of[-1,1]){const [x,y]=pt(k>0?.15:Math.PI-.15),ex=x+k*R(26,40),ey=y+(up?-R(20,40):R(14,30));
     back+=`<path d="M${f(x-k*10)},${f(y)} Q${f(x+k*20)},${f(y)} ${f(ex)},${f(ey)}" stroke="${dark}" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="${f(ex)}" cy="${f(ey)}" r="8" fill="${dark}"/>`}}
 
