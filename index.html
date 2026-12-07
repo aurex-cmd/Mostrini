@@ -56,6 +56,7 @@ body{margin:0;background:var(--phone);color:var(--ink);font:16px/1.55 Figtree,sy
 .rx{transform-origin:50% var(--ob)}
 .eye{transform-box:fill-box;transform-origin:center;transition:transform .12s}
 .squint .eye{animation:none;transform:scaleY(.15)}
+.lid{opacity:0}.lidblink .lid{animation:lid 5s 1.3s infinite}@keyframes lid{0%,93%,98%,100%{opacity:0}94%,97%{opacity:1}}.squint .lid{animation:none;opacity:1}
 .r-squish{animation:squish .5s cubic-bezier(.3,1.5,.5,1)}
 @keyframes squish{30%{transform:scale(1.18,.78)}60%{transform:scale(.92,1.1)}}
 .r-jump{animation:jump .75s ease-in-out}
@@ -249,53 +250,18 @@ const ROLES=['Riordina le email','Sorveglia il frigo','Annaffia le piante','Rico
 'Assaggiatore ufficiale di biscotti','Districa i fili delle cuffie','Cerca il telecomando nel divano','Accompagna i calzini in lavatrice','Fa il solletico alle nuvole','Sveglia i girasoli al mattino','Lucida le stelle cadenti','Pettina i gatti spettinati','Conta le briciole sul tavolo','Fa le bolle di sapone in riunione','Archivia gli sbadigli','Custode delle chiavi perse','Massaggiatore di cuscini','Collaudatore di pozzanghere','Ispettore delle pantofole','Allenatore di lumache','Insegna a fischiare ai bollitori','Doppiatore di starnuti','Trova sempre il parcheggio','Rimbocca le coperte ai calzini',
 'Annusa le torte prima che escano dal forno','Ripara gli ombrelli girati dal vento','Sorride ai lunedì','Fa compagnia alle lavatrici','Dà i nomi alle nuvole','Raccoglie i sogni dimenticati','Mette in fila i pastelli','Organizza feste per i bruchi','Consola i palloncini sgonfi','Imita il rumore del frigorifero','Regista di ombre cinesi','Pilota di carrelli della spesa','Riordina le stelle nel cielo','Saluta i piccioni uno per uno','Prepara il tè per i fantasmi','Tiene il tempo per i grilli','Scioglie i nodi delle scarpe','Allarga i maglioni ristretti','Cerca la fine dell\'arcobaleno','Fa la guardia all\'ultimo biscotto','Corregge i compiti dei pappagalli','Gonfia le ciambelle da piscina','Ritrova il tappo della penna','Spiega le barzellette ai pinguini','Abbraccia i cactus (con cautela)','Misura la morbidezza dei cuscini','Ripara i sogni rotti','Addestra le zanzare a stare lontane','Accorda i campanelli delle biciclette','Cuoco di pancake a forma di mostro','Scaccia i mostri sotto il letto (per lavoro)','Postino delle lettere a Babbo Natale','Annaffia i cactus di plastica','Cronometra le lumache','Tiene il conto dei salti dei canguri','Riscalda i piedi freddi','Bibliotecario di fumetti'];
 
-// easter egg: scrivendo "Ettore" arriva lui, il gatto tigrato (mackerel tabby) dagli occhi gialli
+// easter egg: scrivendo "Ettore" arriva lui, il gatto tigrato (illustrazione scontornata in ettore.webp)
 function ettore(live){
   const id='m'+(++uid),VB='viewBox="0 0 400 430" xmlns="http://www.w3.org/2000/svg"';
-  const D='hsl(28 22% 15%)',CR='hsl(36 22% 76%)',BUFF='hsl(32 42% 58%)',ST=`stroke="${D}" fill="none" stroke-linecap="round"`;
-  const bodyP='M152,212 C108,248 96,330 110,384 C118,404 282,404 290,384 C304,330 292,248 248,212 Z';
-  const headP='M200,70 C262,70 298,104 300,148 C302,198 258,232 200,232 C142,232 98,198 100,148 C102,104 138,70 200,70 Z';
-  const tailP='M276,384 C352,394 372,330 338,292 C326,278 318,262 326,244';
-  const legs=[[170,300,170,388],[230,300,230,388]];
-  let ribs='';for(const i of[-8,-7,-6,-5,-4,-3,3,4,5,6,7,8]){const x=200+i*12.5;ribs+=`<path d="M${x},216 Q${x+i*4},300 ${x+i*6},398" ${ST} stroke-width="${Math.abs(i)>6?3.5:4.5}" opacity=".8"/>`}
-  const defsArt=`<radialGradient id="${id}c" cx=".42" cy=".3" r=".85"><stop offset="0" stop-color="hsl(36 22% 62%)"/><stop offset=".5" stop-color="hsl(33 18% 47%)"/><stop offset="1" stop-color="hsl(28 18% 33%)"/></radialGradient>
-<radialGradient id="${id}i" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="hsl(12 40% 74%)"/><stop offset="1" stop-color="hsl(20 25% 50%)"/></radialGradient>
-<filter id="${id}u" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter><clipPath id="${id}k"><path d="${bodyP}"/></clipPath><clipPath id="${id}h"><path d="${headP}"/></clipPath>
-<filter id="${id}g"><feTurbulence type="fractalNoise" baseFrequency="1.1" seed="7"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 14 0 0 0 -8.7"/><feComposite in2="SourceGraphic" operator="in"/></filter>
-<filter id="${id}f" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="6" xChannelSelector="R" yChannelSelector="G"/></filter>`;
-  const ear=k=>{const x0=200+k*82,x1=200+k*72,x2=200+k*22;return`<path d="M${x0},114 L${x1},34 L${x2},84 Z" fill="url(#${id}c)" stroke="hsl(30 18% 38%)" stroke-width="10" stroke-linejoin="round"/><path d="M${200+k*71},106 L${200+k*68},54 L${200+k*36},88 Z" fill="url(#${id}i)" stroke="url(#${id}i)" stroke-width="6" stroke-linejoin="round"/><path d="M${200+k*64},92 l${k*-6},-18 M${200+k*56},94 l${k*-8},-14" stroke="${CR}" stroke-width="2" stroke-linecap="round" opacity=".8"/>`};
-  const art=`${ear(-1)}${ear(1)}
-<g filter="url(#${id}f)">
-<path d="${tailP}" stroke="hsl(32 18% 44%)" stroke-width="27" fill="none" stroke-linecap="round"/>
-<path d="${tailP}" stroke="${D}" stroke-width="27" fill="none" stroke-dasharray="8 15" opacity=".9"/>
-<path d="${bodyP}" fill="url(#${id}c)"/>
-<g clip-path="url(#${id}k)">${ribs}<g filter="url(#${id}u)" opacity=".6"><ellipse cx="200" cy="290" rx="46" ry="74" fill="${BUFF}"/><ellipse cx="126" cy="362" rx="32" ry="38" fill="${BUFF}"/><ellipse cx="274" cy="362" rx="32" ry="38" fill="${BUFF}"/></g><path d="M160,232 Q200,252 240,232 M168,252 Q200,268 232,252" ${ST} stroke-width="6" opacity=".85"/><path d="M182,278 q18,8 36,0" ${ST} stroke-width="3.5" opacity=".45"/></g>
-${legs.map(([x,y,_,y2])=>`<path d="M${x},${y} L${x},${y2}" stroke="hsl(34 22% 54%)" stroke-width="34" stroke-linecap="round"/><path d="M${x},${y+18} L${x},${y2-14}" stroke="${D}" stroke-width="34" stroke-dasharray="6 13" opacity=".85"/><ellipse cx="${x}" cy="${y2+6}" rx="22" ry="12" fill="hsl(34 22% 56%)"/><path d="M${x-7},${y2+2} v9 M${x+7},${y2+2} v9" stroke="${D}" stroke-width="2" stroke-linecap="round" opacity=".6"/>`).join('')}
-<path d="${headP}" fill="url(#${id}c)"/>
-<g clip-path="url(#${id}h)">
-<path d="M166,108 L176,84 L188,104 L200,76 L212,104 L224,84 L234,108" ${ST} stroke-width="5.5" stroke-linejoin="round"/>
-<path d="M192,72 l-2,-14 M200,74 v-18 M208,72 l2,-14 M182,74 l-6,-12 M218,74 l6,-12" ${ST} stroke-width="4.5"/>
-<path d="M126,150 Q110,146 100,136 M128,170 Q110,172 98,166 M124,188 Q112,194 104,196" ${ST} stroke-width="5"/>
-<path d="M274,150 Q290,146 300,136 M272,170 Q290,172 302,166 M276,188 Q288,194 296,196" ${ST} stroke-width="5"/>
-<path d="M140,128 Q150,118 166,118 M260,128 Q250,118 234,118" ${ST} stroke-width="4" opacity=".7"/>
-<ellipse cx="160" cy="170" rx="28" ry="10" fill="${CR}" opacity=".5"/><ellipse cx="240" cy="170" rx="28" ry="10" fill="${CR}" opacity=".5"/><path d="M134,132 Q160,124 186,132 M214,132 Q240,124 266,132" fill="none" stroke="${CR}" stroke-width="5" stroke-linecap="round" opacity=".45"/>
-<ellipse cx="187" cy="197" rx="20" ry="15" fill="${CR}" opacity=".85"/><ellipse cx="213" cy="197" rx="20" ry="15" fill="${CR}" opacity=".85"/><ellipse cx="200" cy="215" rx="16" ry="10" fill="${CR}" opacity=".7"/><path d="M190,170 L200,182 L210,170" fill="none" stroke="${CR}" stroke-width="7" stroke-linejoin="round" opacity=".5"/>
-</g></g>
-<g opacity=".35" filter="url(#${id}g)"><path d="${bodyP}" fill="#fff"/><path d="${headP}" fill="#fff"/></g>`;
-  const eye=(x,k)=>`<g transform="translate(${x} 150) rotate(${k*-9})"><g class="eye${live?' blink':''}"${live?' style="animation-delay:1.3s"':''}>
-<path d="M-27,2 C-18,-20 18,-22 27,-4 C18,18 -18,20 -27,2 Z" fill="url(#${id}y)" stroke="hsl(24 35% 14%)" stroke-width="3.5" stroke-linejoin="round"/>
-<ellipse cx="0" cy="-1" rx="4.5" ry="14" fill="#120d08"/><circle cx="-8" cy="-8" r="4.2" fill="#fff" opacity=".95"/><circle cx="7" cy="6" r="1.8" fill="#fff" opacity=".7"/></g></g>`;
-  const defsFace=`<radialGradient id="${id}y" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="hsl(54 80% 72%)"/><stop offset=".55" stop-color="hsl(55 62% 57%)"/><stop offset="1" stop-color="hsl(62 42% 40%)"/></radialGradient>
-<filter id="${id}s" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".2"/></filter>`;
-  const wh=k=>[[-10,-12],[0,4],[8,20]].map(([a,b])=>`<path d="M${200+k*24},${196+b/4} Q${200+k*70},${188+b} ${200+k*112},${184+b+a/2}" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".85"/>`).join('');
-  const face=`<g filter="url(#${id}s)">${eye(160,-1)}${eye(240,1)}</g>
-<path d="M189,180 L211,180 L200,193 Z" fill="hsl(6 42% 58%)" stroke="hsl(6 42% 58%)" stroke-width="5" stroke-linejoin="round"/>
-<path d="M200,194 v6 M186,204 Q193,211 200,201 Q207,211 214,204" stroke="hsl(20 30% 22%)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${wh(-1)}${wh(1)}`;
-  const shY=404,footY=400;
-  const shadow=`<filter id="${id}b"><feGaussianBlur stdDeviation="6"/></filter><ellipse cx="205" cy="${shY}" rx="120" ry="9" fill="#000" opacity=".14" filter="url(#${id}b)"/>`;
-  const svg=`<svg ${VB}><defs>${defsArt}${defsFace}</defs>${shadow}${art}${face}</svg>`;
-  const html=live?`<svg class="shw" ${VB} style="transform-origin:50% ${(shY/4.3).toFixed(1)}%">${shadow}</svg><div class="mon"><div class="ent" style="transform-origin:50% ${(footY/4.3).toFixed(1)}%"><div class="rx" style="--ob:${(footY/4.3).toFixed(1)}%;--oc:${(222/4.3).toFixed(1)}%"><svg class="art" ${VB}><defs>${defsArt}</defs>${art}</svg><svg class="face" ${VB}><defs>${defsFace}</defs>${face}</svg></div></div></div>`:'';
-  return{svg,html,name:'Ettore',traits:['Sornione','Regale'],role:'Gatto. Il vero capo di tutti i mostrini',hue:38,head:[200,70],hat:false};
+  const s=360/989,x0=200-795*s/2,y0=44;
+  const art=`<image href="ettore.webp" x="${f(x0)}" y="${y0}" width="${f(795*s)}" height="360" preserveAspectRatio="xMidYMid meet"/>`;
+  // palpebre: appaiono un attimo per far sbattere gli occhi (e restano chiuse quando strizza)
+  const lid=(x,y,r)=>`<g class="lid"><circle cx="${f(x)}" cy="${f(y)}" r="${f(r+3)}" fill="rgb(168,126,115)" filter="url(#${id}e)"/><path d="M${f(x-r)},${f(y+1)} Q${f(x)},${f(y+r*.7)} ${f(x+r)},${f(y+1)}" stroke="#2a1a16" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+  const face=`<defs><filter id="${id}e" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><g class="lids${live?' lidblink':''}">${lid(x0+465.1*s,y0+304.3*s,17.3)}${lid(x0+622.4*s,y0+301*s,16.6)}</g>`;
+  const shadow=`<filter id="${id}b"><feGaussianBlur stdDeviation="6"/></filter><ellipse cx="200" cy="406" rx="125" ry="9" fill="#000" opacity=".14" filter="url(#${id}b)"/>`;
+  const svg=`<svg ${VB}><defs></defs>${shadow}${art}</svg>`;
+  const html=live?`<svg class="shw" ${VB} style="transform-origin:50% ${f(406/4.3)}%">${shadow}</svg><div class="mon"><div class="ent" style="transform-origin:50% ${f(404/4.3)}%"><div class="rx" style="--ob:${f(404/4.3)}%;--oc:${f(222/4.3)}%"><svg class="art" ${VB}>${art}</svg><svg class="face" ${VB}>${face}</svg></div></div></div>`:'';
+  return{svg,html,name:'Ettore',traits:['Sornione','Regale'],role:'Gatto. Il vero capo di tutti i mostrini',hue:20,head:[f(x0+543*s),68],hat:false};
 }
 function monster(seed,live){
   if(seed==='ettore')return ettore(live);
