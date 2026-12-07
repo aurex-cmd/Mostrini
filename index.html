@@ -78,15 +78,15 @@ body{margin:0;background:var(--phone);color:var(--ink);font:16px/1.55 Figtree,sy
 .cfp{position:absolute;left:0;top:0;will-change:transform,opacity;backface-visibility:visible}
 .hat{position:absolute;pointer-events:none;width:22%;transform:translate(-50%,-92%);z-index:2}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-.stage>.mon,.stage>.shw{scale:var(--z,1);translate:var(--zx,0px) var(--zy,0px)}
+.stage>.mon,.stage>.shw{width:calc(100% * var(--cz,1));height:calc(100% * var(--cz,1));left:calc(50% - 50% * var(--cz,1) + var(--cx,0px));top:calc(50% - 50% * var(--cz,1) + var(--cy,0px));scale:var(--k,1);translate:var(--tx,0px) var(--ty,0px)}
 .stage.zoomed{touch-action:none}
 /* zoom: il mostro ingrandito diventa lo sfondo, scritte e pulsanti restano sopra */
 .bar,.side,.team,.how{position:relative;z-index:1}
 body.mz .bar,body.mz .info,body.mz .team-h{text-shadow:0 0 14px var(--phone),0 0 4px var(--phone),0 0 2px var(--phone)}
 body.mz .chips span,body.mz .chips>*{box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .stage.zoomed .mon,.stage.zoomed .ent,.stage.zoomed .rx{will-change:auto}
-.stage.pinching>.mon,.stage.pinching>.shw{transition:none}
-.stage>.mon,.stage>.shw{transition:scale .25s,translate .25s}
+.stage.pinching>.mon,.stage.pinching>.shw{will-change:transform}
+.stage.easing>.mon,.stage.easing>.shw{transition:scale .28s cubic-bezier(.2,.8,.2,1),translate .28s cubic-bezier(.2,.8,.2,1)}
 .z1{position:absolute;right:26px;bottom:10px;z-index:5;height:34px;min-width:44px;padding:0 12px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font:600 14px Figtree,sans-serif;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
 .stage.zoomed .z1{opacity:.85;pointer-events:auto}
 @media(min-width:921px){.z1{right:10px}}
@@ -427,7 +427,7 @@ const MAXT=999,STRIP=24; // squadra fino a 999 mostri; nella striscia se ne vedo
 const store=()=>{try{localStorage.setItem('mostrini-team',JSON.stringify(team))}catch(e){}};
 const rand=()=>{let r;do r=Math.random().toString(36).slice(2,8);while(r.length<6||!/\d/.test(r));return r};
 
-function show(seed,label,from){zoomReset();
+function show(seed,label,from){zoomReset(true);
   cur=seed;custom=label||'';
   const m=monster(seed,true);
   $('stage').innerHTML=m.html;curM=m;
@@ -625,24 +625,35 @@ function react(x,y){
   squeak(r!=='r-no'&&r!=='r-dizzy');
   burst(x,y,r==='r-puff'?9:6);
 }
-// zoom solo sul mostro: due dita per ingrandire, un dito per spostarsi; la pagina resta ferma
-let Z={z:1,x:0,y:0},pinch=null,panP=null,gest=false;
-function zoomApply(){const st=$('stage');st.style.setProperty('--z',Z.z.toFixed(3));st.style.setProperty('--zx',Z.x.toFixed(1)+'px');st.style.setProperty('--zy',Z.y.toFixed(1)+'px');
-  st.classList.toggle('zoomed',Z.z>1.02);document.body.classList.toggle('mz',Z.z>1.02);if(!st.querySelector('.z1'))st.insertAdjacentHTML('beforeend','<button class="z1" type="button" aria-label="Torna alla dimensione normale">1×</button>')}
-function zoomReset(now){Z={z:1,x:0,y:0};const st=$('stage');if(st){if(now){st.classList.add('pinching');requestAnimationFrame(()=>requestAnimationFrame(()=>st.classList.remove('pinching')))}st.style.removeProperty('--z');st.style.removeProperty('--zx');st.style.removeProperty('--zy');st.classList.remove('zoomed')}document.body.classList.remove('mz')}
-function zoomClamp(){const b=$('stage').getBoundingClientRect(),mx=b.width*(Z.z-1)/2,my=b.height*(Z.z-1)/2;Z.x=Math.max(-mx,Math.min(mx,Z.x));Z.y=Math.max(-my,Math.min(my,Z.y))}
+// zoom solo sul mostro: durante il gesto la scheda grafica sposta l'immagine (fluido),
+// a dita ferme il mostro viene ridisegnato alla misura vera (vettoriale, nitido)
+let Z={z:1,x:0,y:0},C={z:1,x:0,y:0},pinch=null,panP=null,gest=false,raf=0,easeT=0;
+const stEl=()=>$('stage');
+function zoomPaint(){raf=0;const st=stEl(),q=st.style;
+  q.setProperty('--cz',C.z.toFixed(4));q.setProperty('--cx',C.x.toFixed(1)+'px');q.setProperty('--cy',C.y.toFixed(1)+'px');
+  q.setProperty('--k',(Z.z/C.z).toFixed(4));q.setProperty('--tx',(Z.x-C.x).toFixed(1)+'px');q.setProperty('--ty',(Z.y-C.y).toFixed(1)+'px');
+  const on=Z.z>1.02||C.z>1.02;st.classList.toggle('zoomed',on);document.body.classList.toggle('mz',on);
+  if(on&&!st.querySelector('.z1'))st.insertAdjacentHTML('beforeend','<button class="z1" type="button" aria-label="Torna alla dimensione normale">1×</button>')}
+function zoomApply(){if(!raf)raf=requestAnimationFrame(zoomPaint)}
+function zoomCommit(){if(raf){cancelAnimationFrame(raf);raf=0}C={...Z};const st=stEl();st.classList.remove('easing','pinching');zoomPaint()}
+function zoomReset(now){clearTimeout(easeT);Z={z:1,x:0,y:0};const st=stEl();if(!st)return;
+  if(now||C.z<=1.02){C={...Z};st.classList.remove('easing','pinching');zoomPaint();return}
+  st.classList.add('easing','pinching');zoomPaint();easeT=setTimeout(zoomCommit,300)}
+function zoomClamp(){const b=stEl().getBoundingClientRect(),mx=b.width*(Z.z-1)/2,my=b.height*(Z.z-1)/2;Z.x=Math.max(-mx,Math.min(mx,Z.x));Z.y=Math.max(-my,Math.min(my,Z.y))}
 const dist=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),mid=(a,b)=>[(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2];
-$('stage').addEventListener('touchstart',ev=>{const t=ev.touches;
-  if(t.length===2){const b=$('stage').getBoundingClientRect(),[mx,my]=mid(t[0],t[1]);
-    pinch={d:dist(t[0],t[1]),z:Z.z,x:Z.x,y:Z.y,cx:mx-b.left-b.width/2,cy:my-b.top-b.height/2,mx,my};panP=null;gest=true;$('stage').classList.add('pinching')}
-  else if(t.length===1&&Z.z>1.02){panP={x:t[0].clientX,y:t[0].clientY,ox:Z.x,oy:Z.y,moved:false}}},{passive:true});
+$('stage').addEventListener('touchstart',ev=>{const t=ev.touches;clearTimeout(easeT);stEl().classList.remove('easing');
+  if(t.length===2){const b=stEl().getBoundingClientRect(),[mx,my]=mid(t[0],t[1]);
+    pinch={d:dist(t[0],t[1]),z:Z.z,x:Z.x,y:Z.y,cx:mx-b.left-b.width/2,cy:my-b.top-b.height/2,mx,my};panP=null;gest=true;stEl().classList.add('pinching')}
+  else if(t.length===1&&Z.z>1.02){panP={x:t[0].clientX,y:t[0].clientY,ox:Z.x,oy:Z.y};stEl().classList.add('pinching')}},{passive:true});
 $('stage').addEventListener('touchmove',ev=>{const t=ev.touches;
-  if(pinch&&t.length>=2){ev.preventDefault();const [mx,my]=mid(t[0],t[1]),nz=Math.max(1,Math.min(4,pinch.z*dist(t[0],t[1])/pinch.d)),k=nz/pinch.z;
+  if(pinch&&t.length>=2){ev.preventDefault();const [mx,my]=mid(t[0],t[1]),nz=Math.max(1,Math.min(5,pinch.z*dist(t[0],t[1])/pinch.d)),k=nz/pinch.z;
     Z.z=nz;Z.x=pinch.cx-(pinch.cx-pinch.x)*k+(mx-pinch.mx);Z.y=pinch.cy-(pinch.cy-pinch.y)*k+(my-pinch.my);zoomClamp();zoomApply()}
-  else if(panP&&t.length===1){ev.preventDefault();const dx=t[0].clientX-panP.x,dy=t[0].clientY-panP.y;if(Math.hypot(dx,dy)>6){panP.moved=true;gest=true}
-    Z.x=panP.ox+dx;Z.y=panP.oy+dy;zoomClamp();$('stage').classList.add('pinching');zoomApply()}},{passive:false});
-$('stage').addEventListener('touchend',ev=>{if(ev.touches.length<2)pinch=null;if(!ev.touches.length){panP=null;$('stage').classList.remove('pinching');if(Z.z<=1.02){zoomReset()}
-  if(gest)setTimeout(()=>gest=false,350)}});
+  else if(panP&&t.length===1){ev.preventDefault();const dx=t[0].clientX-panP.x,dy=t[0].clientY-panP.y;if(Math.hypot(dx,dy)>6)gest=true;
+    Z.x=panP.ox+dx;Z.y=panP.oy+dy;zoomClamp();zoomApply()}},{passive:false});
+$('stage').addEventListener('touchend',ev=>{if(ev.touches.length<2)pinch=null;
+  if(ev.touches.length===1&&Z.z>1.02){const t=ev.touches[0];panP={x:t.clientX,y:t.clientY,ox:Z.x,oy:Z.y}}
+  if(!ev.touches.length){panP=null;if(Z.z<=1.02)zoomReset();else zoomCommit();if(gest)setTimeout(()=>gest=false,350)}});
+$('stage').addEventListener('touchcancel',()=>{pinch=panP=null;Z.z>1.02?zoomCommit():zoomReset(true)});
 // blocca lo zoom di tutta la pagina su iPhone (Safari ignora user-scalable=no)
 for(const g of['gesturestart','gesturechange','gestureend'])document.addEventListener(g,ev=>ev.preventDefault(),{passive:false});
 document.addEventListener('touchmove',ev=>{if(ev.touches.length>1||(ev.scale&&ev.scale!==1))ev.preventDefault()},{passive:false});
