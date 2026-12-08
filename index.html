@@ -310,8 +310,10 @@ const EGGS={ettore,cecilia,'babbo natale':babbo};
 const EGGALIAS={'babbonatale':'babbo natale','babbo':'babbo natale','santa claus':'babbo natale','santa':'babbo natale'};
 // cappelli in 3D: da festa (cono a righe) e, nel periodo di Natale, da Babbo Natale
 const XMAS=(()=>{const q=location.search;if(/[?&]festa\b/.test(q))return false;if(/[?&]natale\b/.test(q))return true;const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=6)})();
-function hatArt(id,hue,stripe){
-  if(XMAS){
+// nel periodo di Natale metà dei cappelli sono natalizi e metà da festa (sempre gli stessi per ogni mostro)
+const santa=seed=>XMAS&&rng(hash(seed+'~xmas'))()<.5;
+function hatArt(id,hue,stripe,xm){
+  if(xm){
     // cappello rosso morbido che ricade di lato, bordo e pompon di pelliccia bianca
     return`<defs><radialGradient id="${id}hr" cx=".3" cy=".25" r=".95"><stop offset="0" stop-color="hsl(2 85% 62%)"/><stop offset=".55" stop-color="hsl(357 80% 47%)"/><stop offset="1" stop-color="hsl(350 75% 30%)"/></radialGradient>
 <linearGradient id="${id}hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="hsl(40 35% 94%)"/><stop offset="1" stop-color="hsl(32 22% 76%)"/></linearGradient>
@@ -430,7 +432,7 @@ function monster(seed,live){
     back+=`<path d="M${f(x-k*10)},${f(y)} Q${f(x+k*20)},${f(y)} ${f(ex)},${f(ey)}" stroke="${dark}" stroke-width="11.5" fill="none" stroke-linecap="round"/><circle cx="${f(ex)}" cy="${f(ey)}" r="9.5" fill="${dark}"/>`}}
 
   if(extra==='festa'){const x=cx+A(-20,20),d=A(-16,16),c=`hsl(${(h1+150)%360} 85% 62%)`;
-    front+=`<g transform="translate(${f(x)} ${f(top+12)}) rotate(${f(d)})">${hatArt(id,(h1+150)%360,'rgba(255,255,255,.92)')}</g>`}
+    front+=`<g transform="translate(${f(x)} ${f(top+12)}) rotate(${f(d)})">${hatArt(id,(h1+150)%360,'rgba(255,255,255,.92)',santa(seed))}</g>`}
   if(extra==='fiocco'){const [x,y]=pt(-Math.PI/2+(ar()<.5?-1:1)*A(.35,.6)),c=`hsl(${A(330,360)|0} 85% 64%)`,d=A(-20,20);
     // fiocco in 3D: anse gonfie con la piega interna, codine che pendono, nodo lucido
     const hb=+c.slice(4).split(' ')[0],hk=A(330,360)|0;
@@ -729,7 +731,7 @@ function popper(x0,y0,ang,n,spread){const L=partyLayer(),H=innerHeight;
 function sparkleRing(x,y,n){const L=partyLayer();for(let i=0;i<n;i++){const a=i/n*Math.PI*2,el=document.createElement('div');el.className='cfp';
   el.innerHTML=`<svg viewBox="0 0 24 24" width="16" height="16" fill="${PARTY[i%6]}">${SHAPES.stella}</svg>`;el.style.margin='-8px 0 0 -8px';L.appendChild(el);
   el.animate([{transform:`translate(${x}px,${y}px) scale(.3)`,opacity:1},{transform:`translate(${x+Math.cos(a)*46}px,${y+Math.sin(a)*46}px) scale(1) rotate(90deg)`,opacity:0}],{duration:600,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>el.remove()}}
-function hatSVG(h){return`<svg viewBox="${XMAS?'-44 -80 88 86':'-30 -80 60 86'}">${hatArt('h'+(++uid),(h+150)%360,`hsl(${(h+40)%360} 95% 62%)`)}</svg>`}
+function hatSVG(h,xm){return`<svg viewBox="${xm?'-44 -80 88 86':'-30 -80 60 86'}">${hatArt('h'+(++uid),(h+150)%360,`hsl(${(h+40)%360} 95% 62%)`,xm)}</svg>`}
 let joyT=[];
 function celebrate(){
   const st=$('stage'),rx=st.querySelector('.rx'),shw=st.querySelector('.shw'),b=$('strip').querySelector('button[data-i="0"]');
@@ -744,7 +746,7 @@ function celebrate(){
   joyT.push(setTimeout(()=>{popSound(0);popper(r.left+r.width*.5,r.top+r.height*.15,-Math.PI/2,26,2.2)},650));
   // cappellino da festa (se non ha già qualcosa in testa)
   let hat=null;
-  if(m&&!m.hat){hat=document.createElement('div');hat.className='hat';hat.innerHTML=hatSVG(m.hue);if(XMAS)hat.style.width='32%';
+  if(m&&!m.hat){hat=document.createElement('div');hat.className='hat';const xm=santa(cur);hat.innerHTML=hatSVG(m.hue,xm);if(xm)hat.style.width='32%';
     hat.style.left=m.head[0]/400*100+'%';hat.style.top=(m.head[1]+14)/430*100+'%';rx.appendChild(hat);
     hat.animate([{transform:'translate(-50%,-92%) translateY(-60px) scale(.2) rotate(-40deg)',opacity:0},{transform:'translate(-50%,-92%) scale(1.25) rotate(8deg)',opacity:1,offset:.6},{transform:'translate(-50%,-92%) rotate(-6deg)'}],{duration:420,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'forwards'})}
   // balletto con gli occhi felici

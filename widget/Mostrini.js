@@ -47,8 +47,10 @@ const ROLES=['Riordina le email','Sorveglia il frigo','Annaffia le piante','Rico
 
 // cappelli in 3D: da festa (cono a righe) e, nel periodo di Natale, da Babbo Natale
 const XMAS=(()=>{const q=location.search;if(/[?&]festa\b/.test(q))return false;if(/[?&]natale\b/.test(q))return true;const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=6)})();
-function hatArt(id,hue,stripe){
-  if(XMAS){
+// nel periodo di Natale metà dei cappelli sono natalizi e metà da festa (sempre gli stessi per ogni mostro)
+const santa=seed=>XMAS&&rng(hash(seed+'~xmas'))()<.5;
+function hatArt(id,hue,stripe,xm){
+  if(xm){
     // cappello rosso morbido che ricade di lato, bordo e pompon di pelliccia bianca
     return`<defs><radialGradient id="${id}hr" cx=".3" cy=".25" r=".95"><stop offset="0" stop-color="hsl(2 85% 62%)"/><stop offset=".55" stop-color="hsl(357 80% 47%)"/><stop offset="1" stop-color="hsl(350 75% 30%)"/></radialGradient>
 <linearGradient id="${id}hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="hsl(40 35% 94%)"/><stop offset="1" stop-color="hsl(32 22% 76%)"/></linearGradient>
@@ -162,7 +164,7 @@ function monster(seed,live){
     back+=`<path d="M${f(x-k*10)},${f(y)} Q${f(x+k*20)},${f(y)} ${f(ex)},${f(ey)}" stroke="${dark}" stroke-width="11.5" fill="none" stroke-linecap="round"/><circle cx="${f(ex)}" cy="${f(ey)}" r="9.5" fill="${dark}"/>`}}
 
   if(extra==='festa'){const x=cx+A(-20,20),d=A(-16,16),c=`hsl(${(h1+150)%360} 85% 62%)`;
-    front+=`<g transform="translate(${f(x)} ${f(top+12)}) rotate(${f(d)})">${hatArt(id,(h1+150)%360,'rgba(255,255,255,.92)')}</g>`}
+    front+=`<g transform="translate(${f(x)} ${f(top+12)}) rotate(${f(d)})">${hatArt(id,(h1+150)%360,'rgba(255,255,255,.92)',santa(seed))}</g>`}
   if(extra==='fiocco'){const [x,y]=pt(-Math.PI/2+(ar()<.5?-1:1)*A(.35,.6)),c=`hsl(${A(330,360)|0} 85% 64%)`,d=A(-20,20);
     // fiocco in 3D: anse gonfie con la piega interna, codine che pendono, nodo lucido
     const hb=+c.slice(4).split(' ')[0],hk=A(330,360)|0;
