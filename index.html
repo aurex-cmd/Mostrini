@@ -308,6 +308,38 @@ const babbo=live=>pic(live,{src:'babbo.webp',iw:897,ih:1167,h:364,sh:110,lid:'rg
 const EGGS={ettore,cecilia,'babbo natale':babbo};
 // altri modi di scrivere gli stessi nomi
 const EGGALIAS={'babbonatale':'babbo natale','babbo':'babbo natale','santa claus':'babbo natale','santa':'babbo natale'};
+// cappelli in 3D: da festa (cono a righe) e, nel periodo di Natale, da Babbo Natale
+const XMAS=(()=>{const q=location.search;if(/[?&]festa\b/.test(q))return false;if(/[?&]natale\b/.test(q))return true;const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=6)})();
+function hatArt(id,hue,stripe){
+  if(XMAS){
+    // cappello rosso morbido che ricade di lato, bordo e pompon di pelliccia bianca
+    return`<defs><radialGradient id="${id}hr" cx=".3" cy=".25" r=".95"><stop offset="0" stop-color="hsl(2 85% 62%)"/><stop offset=".55" stop-color="hsl(357 80% 47%)"/><stop offset="1" stop-color="hsl(350 75% 30%)"/></radialGradient>
+<linearGradient id="${id}hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="hsl(40 35% 94%)"/><stop offset="1" stop-color="hsl(32 22% 76%)"/></linearGradient>
+<radialGradient id="${id}hp" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="hsl(40 30% 94%)"/><stop offset="1" stop-color="hsl(35 20% 78%)"/></radialGradient>
+<filter id="${id}hf" x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="${id}hb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter></defs>
+<ellipse cx="0" cy="1" rx="26" ry="5" fill="#000" opacity=".16" filter="url(#${id}hb)"/>
+<path d="M-23,-9 C-22,-38 -6,-60 13,-63 C27,-65 36,-55 39,-43 C35,-48 29,-50 24,-46 C19,-38 22,-22 23,-9Z" fill="url(#${id}hr)"/>
+<path d="M-15,-16 C-13,-36 -3,-52 10,-57" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".28"/>
+<path d="M24,-46 C19,-38 22,-22 23,-9 L15,-9 C15,-22 14,-36 24,-46Z" fill="hsl(350 70% 25%)" opacity=".35"/>
+<g filter="url(#${id}hf)"><path d="M-21,-18 C-8,-21 8,-21 21,-18 C30,-17 31,-1 21,0 C8,2 -8,2 -21,0 C-31,-1 -30,-17 -21,-18Z" fill="url(#${id}hw)"/><circle cx="39" cy="-42" r="9.5" fill="url(#${id}hp)"/></g>`;
+  }
+  const L=l=>`hsl(${hue} 85% ${l}%)`;
+  // cono con la base curva, righe che seguono la curvatura, luce da sinistra e pompon sferico
+  const band=y=>{const w=25*(1+y/62)-1;return`M${f(-w)},${y} Q0,${f(y+w*.3)} ${f(w)},${y}`};
+  return`<defs><linearGradient id="${id}hc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${L(76)}"/><stop offset=".42" stop-color="${L(62)}"/><stop offset="1" stop-color="${L(42)}"/></linearGradient>
+<linearGradient id="${id}hs" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+<radialGradient id="${id}hp" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="hsl(${hue} 30% 95%)"/><stop offset="1" stop-color="hsl(${hue} 15% 78%)"/></radialGradient>
+<clipPath id="${id}hk"><path d="M-25,0 Q0,7.5 25,0 L1.6,-60.5 Q0,-63 -1.6,-60.5Z"/></clipPath>
+<filter id="${id}hb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter></defs>
+<ellipse cx="0" cy="3" rx="24" ry="5" fill="#000" opacity=".16" filter="url(#${id}hb)"/>
+<g clip-path="url(#${id}hk)"><rect x="-26" y="-64" width="52" height="72" fill="url(#${id}hc)"/>
+<path d="${band(-18)}" stroke="${stripe}" stroke-width="5.5" fill="none"/><path d="${band(-40)}" stroke="${stripe}" stroke-width="5" fill="none"/>
+<rect x="-26" y="-64" width="52" height="72" fill="url(#${id}hs)"/>
+<path d="M-25,0 Q0,7.5 25,0" stroke="#000" stroke-opacity=".12" stroke-width="3" fill="none"/></g>
+<path d="M-15,-6 L-4,-48" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".35"/>
+<circle cy="-65" r="9.5" fill="url(#${id}hp)"/><circle cx="-3" cy="-68" r="2.6" fill="#fff" opacity=".9"/>`;
+}
 function monster(seed,live){
   if(EGGS[seed])return EGGS[seed](live);
   const r=rng(hash(seed)),R=(a,b)=>a+r()*(b-a),pick=a=>a[Math.floor(r()*a.length)],ch=p=>r()<p;
@@ -398,7 +430,7 @@ function monster(seed,live){
     back+=`<path d="M${f(x-k*10)},${f(y)} Q${f(x+k*20)},${f(y)} ${f(ex)},${f(ey)}" stroke="${dark}" stroke-width="11.5" fill="none" stroke-linecap="round"/><circle cx="${f(ex)}" cy="${f(ey)}" r="9.5" fill="${dark}"/>`}}
 
   if(extra==='festa'){const x=cx+A(-20,20),d=A(-16,16),c=`hsl(${(h1+150)%360} 85% 62%)`;
-    front+=`<g transform="translate(${f(x)} ${f(top+12)}) rotate(${f(d)})"><path d="M-25,0 L25,0 L0,-62Z" fill="${c}" stroke="${c}" stroke-width="6" stroke-linejoin="round"/><path d="M-16,-20 L16,-20 M-9,-38 L9,-38" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/><circle cy="-66" r="10" fill="#fff"/></g>`}
+    front+=`<g transform="translate(${f(x)} ${f(top+12)}) rotate(${f(d)})">${hatArt(id,(h1+150)%360,'rgba(255,255,255,.92)')}</g>`}
   if(extra==='fiocco'){const [x,y]=pt(-Math.PI/2+(ar()<.5?-1:1)*A(.35,.6)),c=`hsl(${A(330,360)|0} 85% 64%)`,d=A(-20,20);
     front+=`<g transform="translate(${f(x)} ${f(y+6)}) rotate(${f(d)})" fill="${c}"><path d="M0,0 C-18,-24 -40,-8 -32,8 C-26,20 -10,8 0,0Z"/><path d="M0,0 C18,-24 40,-8 32,8 C26,20 10,8 0,0Z"/><circle r="8" fill="hsl(${A(330,360)|0} 80% 52%)"/></g>`}
   if(extra==='corona'){const y=top+10,x=cx+A(-8,8),c='hsl(45 95% 58%)';
@@ -683,8 +715,7 @@ function popper(x0,y0,ang,n,spread){const L=partyLayer(),H=innerHeight;
 function sparkleRing(x,y,n){const L=partyLayer();for(let i=0;i<n;i++){const a=i/n*Math.PI*2,el=document.createElement('div');el.className='cfp';
   el.innerHTML=`<svg viewBox="0 0 24 24" width="16" height="16" fill="${PARTY[i%6]}">${SHAPES.stella}</svg>`;el.style.margin='-8px 0 0 -8px';L.appendChild(el);
   el.animate([{transform:`translate(${x}px,${y}px) scale(.3)`,opacity:1},{transform:`translate(${x+Math.cos(a)*46}px,${y+Math.sin(a)*46}px) scale(1) rotate(90deg)`,opacity:0}],{duration:600,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>el.remove()}}
-function hatSVG(h){const c=`hsl(${(h+150)%360} 85% 60%)`,c2=`hsl(${(h+40)%360} 95% 62%)`;
-  return`<svg viewBox="-30 -80 60 84"><path d="M-25,0 L25,0 L0,-66Z" fill="${c}" stroke="${c}" stroke-width="6" stroke-linejoin="round"/><path d="M-17,-18 L17,-18 M-10,-38 L10,-38" stroke="${c2}" stroke-width="6" stroke-linecap="round"/><circle cy="-70" r="10" fill="#fff"/><circle cx="-8" cy="-8" r="3" fill="#fff" opacity=".8"/><circle cx="9" cy="-28" r="3" fill="#fff" opacity=".8"/></svg>`}
+function hatSVG(h){return`<svg viewBox="${XMAS?'-44 -80 88 86':'-30 -80 60 86'}">${hatArt('h'+(++uid),(h+150)%360,`hsl(${(h+40)%360} 95% 62%)`)}</svg>`}
 let joyT=[];
 function celebrate(){
   const st=$('stage'),rx=st.querySelector('.rx'),shw=st.querySelector('.shw'),b=$('strip').querySelector('button[data-i="0"]');
@@ -699,7 +730,7 @@ function celebrate(){
   joyT.push(setTimeout(()=>{popSound(0);popper(r.left+r.width*.5,r.top+r.height*.15,-Math.PI/2,26,2.2)},650));
   // cappellino da festa (se non ha già qualcosa in testa)
   let hat=null;
-  if(m&&!m.hat){hat=document.createElement('div');hat.className='hat';hat.innerHTML=hatSVG(m.hue);
+  if(m&&!m.hat){hat=document.createElement('div');hat.className='hat';hat.innerHTML=hatSVG(m.hue);if(XMAS)hat.style.width='32%';
     hat.style.left=m.head[0]/400*100+'%';hat.style.top=(m.head[1]+14)/430*100+'%';rx.appendChild(hat);
     hat.animate([{transform:'translate(-50%,-92%) translateY(-60px) scale(.2) rotate(-40deg)',opacity:0},{transform:'translate(-50%,-92%) scale(1.25) rotate(8deg)',opacity:1,offset:.6},{transform:'translate(-50%,-92%) rotate(-6deg)'}],{duration:420,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'forwards'})}
   // balletto con gli occhi felici

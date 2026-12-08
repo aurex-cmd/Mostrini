@@ -45,6 +45,38 @@ const ROLES=['Riordina le email','Sorveglia il frigo','Annaffia le piante','Rico
 'Assaggiatore ufficiale di biscotti','Districa i fili delle cuffie','Cerca il telecomando nel divano','Accompagna i calzini in lavatrice','Fa il solletico alle nuvole','Sveglia i girasoli al mattino','Lucida le stelle cadenti','Pettina i gatti spettinati','Conta le briciole sul tavolo','Fa le bolle di sapone in riunione','Archivia gli sbadigli','Custode delle chiavi perse','Massaggiatore di cuscini','Collaudatore di pozzanghere','Ispettore delle pantofole','Allenatore di lumache','Insegna a fischiare ai bollitori','Doppiatore di starnuti','Trova sempre il parcheggio','Rimbocca le coperte ai calzini',
 'Annusa le torte prima che escano dal forno','Ripara gli ombrelli girati dal vento','Sorride ai lunedì','Fa compagnia alle lavatrici','Dà i nomi alle nuvole','Raccoglie i sogni dimenticati','Mette in fila i pastelli','Organizza feste per i bruchi','Consola i palloncini sgonfi','Imita il rumore del frigorifero','Regista di ombre cinesi','Pilota di carrelli della spesa','Riordina le stelle nel cielo','Saluta i piccioni uno per uno','Prepara il tè per i fantasmi','Tiene il tempo per i grilli','Scioglie i nodi delle scarpe','Allarga i maglioni ristretti','Cerca la fine dell\'arcobaleno','Fa la guardia all\'ultimo biscotto','Corregge i compiti dei pappagalli','Gonfia le ciambelle da piscina','Ritrova il tappo della penna','Spiega le barzellette ai pinguini','Abbraccia i cactus (con cautela)','Misura la morbidezza dei cuscini','Ripara i sogni rotti','Addestra le zanzare a stare lontane','Accorda i campanelli delle biciclette','Cuoco di pancake a forma di mostro','Scaccia i mostri sotto il letto (per lavoro)','Postino delle lettere a Babbo Natale','Annaffia i cactus di plastica','Cronometra le lumache','Tiene il conto dei salti dei canguri','Riscalda i piedi freddi','Bibliotecario di fumetti'];
 
+// cappelli in 3D: da festa (cono a righe) e, nel periodo di Natale, da Babbo Natale
+const XMAS=(()=>{const q=location.search;if(/[?&]festa\b/.test(q))return false;if(/[?&]natale\b/.test(q))return true;const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=6)})();
+function hatArt(id,hue,stripe){
+  if(XMAS){
+    // cappello rosso morbido che ricade di lato, bordo e pompon di pelliccia bianca
+    return`<defs><radialGradient id="${id}hr" cx=".3" cy=".25" r=".95"><stop offset="0" stop-color="hsl(2 85% 62%)"/><stop offset=".55" stop-color="hsl(357 80% 47%)"/><stop offset="1" stop-color="hsl(350 75% 30%)"/></radialGradient>
+<linearGradient id="${id}hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="hsl(40 35% 94%)"/><stop offset="1" stop-color="hsl(32 22% 76%)"/></linearGradient>
+<radialGradient id="${id}hp" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="hsl(40 30% 94%)"/><stop offset="1" stop-color="hsl(35 20% 78%)"/></radialGradient>
+<filter id="${id}hf" x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="${id}hb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter></defs>
+<ellipse cx="0" cy="1" rx="26" ry="5" fill="#000" opacity=".16" filter="url(#${id}hb)"/>
+<path d="M-23,-9 C-22,-38 -6,-60 13,-63 C27,-65 36,-55 39,-43 C35,-48 29,-50 24,-46 C19,-38 22,-22 23,-9Z" fill="url(#${id}hr)"/>
+<path d="M-15,-16 C-13,-36 -3,-52 10,-57" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".28"/>
+<path d="M24,-46 C19,-38 22,-22 23,-9 L15,-9 C15,-22 14,-36 24,-46Z" fill="hsl(350 70% 25%)" opacity=".35"/>
+<g filter="url(#${id}hf)"><path d="M-21,-18 C-8,-21 8,-21 21,-18 C30,-17 31,-1 21,0 C8,2 -8,2 -21,0 C-31,-1 -30,-17 -21,-18Z" fill="url(#${id}hw)"/><circle cx="39" cy="-42" r="9.5" fill="url(#${id}hp)"/></g>`;
+  }
+  const L=l=>`hsl(${hue} 85% ${l}%)`;
+  // cono con la base curva, righe che seguono la curvatura, luce da sinistra e pompon sferico
+  const band=y=>{const w=25*(1+y/62)-1;return`M${f(-w)},${y} Q0,${f(y+w*.3)} ${f(w)},${y}`};
+  return`<defs><linearGradient id="${id}hc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${L(76)}"/><stop offset=".42" stop-color="${L(62)}"/><stop offset="1" stop-color="${L(42)}"/></linearGradient>
+<linearGradient id="${id}hs" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+<radialGradient id="${id}hp" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="hsl(${hue} 30% 95%)"/><stop offset="1" stop-color="hsl(${hue} 15% 78%)"/></radialGradient>
+<clipPath id="${id}hk"><path d="M-25,0 Q0,7.5 25,0 L1.6,-60.5 Q0,-63 -1.6,-60.5Z"/></clipPath>
+<filter id="${id}hb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter></defs>
+<ellipse cx="0" cy="3" rx="24" ry="5" fill="#000" opacity=".16" filter="url(#${id}hb)"/>
+<g clip-path="url(#${id}hk)"><rect x="-26" y="-64" width="52" height="72" fill="url(#${id}hc)"/>
+<path d="${band(-18)}" stroke="${stripe}" stroke-width="5.5" fill="none"/><path d="${band(-40)}" stroke="${stripe}" stroke-width="5" fill="none"/>
+<rect x="-26" y="-64" width="52" height="72" fill="url(#${id}hs)"/>
+<path d="M-25,0 Q0,7.5 25,0" stroke="#000" stroke-opacity=".12" stroke-width="3" fill="none"/></g>
+<path d="M-15,-6 L-4,-48" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".35"/>
+<circle cy="-65" r="9.5" fill="url(#${id}hp)"/><circle cx="-3" cy="-68" r="2.6" fill="#fff" opacity=".9"/>`;
+}
 function monster(seed,live){
   const r=rng(hash(seed)),R=(a,b)=>a+r()*(b-a),pick=a=>a[Math.floor(r()*a.length)],ch=p=>r()<p;
   const id='m'+(++uid),cx=200,cy=222;
@@ -130,7 +162,7 @@ function monster(seed,live){
     back+=`<path d="M${f(x-k*10)},${f(y)} Q${f(x+k*20)},${f(y)} ${f(ex)},${f(ey)}" stroke="${dark}" stroke-width="11.5" fill="none" stroke-linecap="round"/><circle cx="${f(ex)}" cy="${f(ey)}" r="9.5" fill="${dark}"/>`}}
 
   if(extra==='festa'){const x=cx+A(-20,20),d=A(-16,16),c=`hsl(${(h1+150)%360} 85% 62%)`;
-    front+=`<g transform="translate(${f(x)} ${f(top+12)}) rotate(${f(d)})"><path d="M-25,0 L25,0 L0,-62Z" fill="${c}" stroke="${c}" stroke-width="6" stroke-linejoin="round"/><path d="M-16,-20 L16,-20 M-9,-38 L9,-38" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/><circle cy="-66" r="10" fill="#fff"/></g>`}
+    front+=`<g transform="translate(${f(x)} ${f(top+12)}) rotate(${f(d)})">${hatArt(id,(h1+150)%360,'rgba(255,255,255,.92)')}</g>`}
   if(extra==='fiocco'){const [x,y]=pt(-Math.PI/2+(ar()<.5?-1:1)*A(.35,.6)),c=`hsl(${A(330,360)|0} 85% 64%)`,d=A(-20,20);
     front+=`<g transform="translate(${f(x)} ${f(y+6)}) rotate(${f(d)})" fill="${c}"><path d="M0,0 C-18,-24 -40,-8 -32,8 C-26,20 -10,8 0,0Z"/><path d="M0,0 C18,-24 40,-8 32,8 C26,20 10,8 0,0Z"/><circle r="8" fill="hsl(${A(330,360)|0} 80% 52%)"/></g>`}
   if(extra==='corona'){const y=top+10,x=cx+A(-8,8),c='hsl(45 95% 58%)';
