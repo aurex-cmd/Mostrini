@@ -318,9 +318,8 @@ function monster(seed,live){
   if(kind==='flower')H.push([Math.floor(R(4,8)),R(.07,.13),R(0,6.3)]);
   if(kind==='bean')H.push([2,R(.06,.1),R(0,6.3)]);
   for(let i=0;i<(kind==='round'?1:2);i++)H.push([Math.floor(R(2,5)),R(.015,kind==='blob'?.085:.035),R(0,6.3)]);
-  // forme più tonde (da dicembre 2026): blob meno bitorzoluti; i mostri già in squadra restano com'erano
+  // bordi più lisci (da dicembre 2026); i mostri già in squadra restano com'erano
   const r5=!(typeof OLD5!=='undefined'&&OLD5.has(seed));
-  if(r5&&kind==='blob')for(const h of H){h[0]=Math.min(h[0],3);h[1]*=.42}
   // forme nuove: secondo generatore, così i mostri già salvati restano per lo più uguali
   const v=rng(hash(seed+'~v2')),V=(a,b)=>a+v()*(b-a),vpick=a=>a[Math.floor(v()*a.length)];
   let shape=()=>1;
