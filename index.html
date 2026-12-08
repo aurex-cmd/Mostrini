@@ -166,6 +166,33 @@ button:focus-visible,input:focus-visible{outline:3px solid hsl(var(--h) 80% 55%)
   .all-h{top:-22px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 }
+/* carte della squadra: una a tutto schermo, si scorre a destra e sinistra */
+html.locked,html.locked body{overflow:hidden}
+.cv{position:fixed;inset:0;z-index:45;background:var(--phone);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 12px);overscroll-behavior:contain}
+.cv[hidden]{display:none}
+.cv-h{display:flex;align-items:center;gap:8px;padding:0 18px 8px}
+.cv-n{flex:1;font-size:15px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.cv-w{position:relative;flex:1;min-height:0;display:flex}
+.cv-t{flex:1;min-width:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.cv-t::-webkit-scrollbar{display:none}
+.cv-s{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:4px 18px 16px;display:flex;justify-content:center;min-height:0}
+.cv-in{width:100%;max-width:440px;height:100%;border-radius:30px;border:1px solid var(--line);background:radial-gradient(120% 62% at 50% 30%,hsl(var(--ch) 85% var(--hl)),var(--card) 72%);display:flex;flex-direction:column;align-items:center;padding:12px 20px 18px;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.08);overflow:hidden}
+.cv-art{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.cv-art svg{height:100%;max-width:100%;aspect-ratio:400/430;display:block}
+.cv-s.on .cv-art svg{animation:cvf 3.4s ease-in-out infinite}
+@keyframes cvf{50%{transform:translateY(-6px)}}
+.cv-in h3{margin:4px 0 4px;font-size:30px;line-height:1.1;letter-spacing:-.02em}
+.cv-role{margin:0 0 12px;color:var(--mute);font-size:16px;line-height:1.35}
+.cv-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+.cv-in .seed{margin:0}
+.cv-st{display:flex;justify-content:safe center;gap:8px;overflow-x:auto;padding:4px 18px 2px;scrollbar-width:none;scroll-padding:0 18px}
+.cv-st::-webkit-scrollbar{display:none}
+.cv-st button{flex:none;width:60px;height:66px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:2px;cursor:pointer;opacity:.55;transition:opacity .2s,transform .2s,border-color .2s}
+.cv-st button.on{opacity:1;border-color:var(--ink);transform:translateY(-3px)}
+.cv-st svg{width:100%;height:100%;display:block}
+.cv-a{display:none}
+@media(hover:hover) and (pointer:fine){.cv-a{display:grid;place-items:center;position:absolute;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:22px/1 Figtree,sans-serif;cursor:pointer;z-index:1}.cv-a[disabled]{opacity:.3;cursor:default}#cvp{left:max(18px,calc(50% - 300px))}#cvn{right:max(18px,calc(50% - 300px))}}
+@media(prefers-reduced-motion:reduce){.cv-s.on .cv-art svg{animation:none}.cv-st button{transition:none}}
 </style>
 </head>
 <body>
@@ -196,6 +223,11 @@ button:focus-visible,input:focus-visible{outline:3px solid hsl(var(--h) 80% 55%)
     <div class="all" id="allv" hidden role="dialog" aria-label="Tutta la squadra">
       <div class="all-h"><h2 id="allt">La tua squadra</h2><button class="ghost" id="allx" type="button">Chiudi</button></div>
       <div class="grid" id="grid"></div>
+    </div>
+    <div class="cv" id="cv" hidden role="dialog" aria-modal="true" aria-label="Carte della squadra">
+      <div class="cv-h"><span class="cv-n" id="cvc" aria-live="polite"></span><button class="ghost" id="cvg" type="button">Gioca</button><button class="ghost" id="cvx" type="button">Chiudi</button></div>
+      <div class="cv-w"><button class="cv-a" id="cvp" type="button" aria-label="Carta precedente">‹</button><div class="cv-t" id="cvt"></div><button class="cv-a" id="cvn" type="button" aria-label="Carta successiva">›</button></div>
+      <div class="cv-st" id="cvs" aria-label="Tutte le carte"></div>
     </div>
   </section>
   <div class="cfm" id="cfm" hidden role="alertdialog" aria-modal="true" aria-labelledby="cfmt" aria-describedby="cfmp">
@@ -506,10 +538,52 @@ $('allx').addEventListener('click',()=>{closeAll();$('all').focus()});
 $('grid').addEventListener('click',ev=>{
   const r=ev.target.closest('[data-rm]');
   if(r){const x=team[+r.dataset.rm];team.splice(+r.dataset.rm,1);store();renderTeam();if(x&&x.s===cur)$('save').textContent='Tieni';return}
-  const o=ev.target.closest('[data-i]');if(o){const from=o.querySelector('svg').getBoundingClientRect();closeAll();openFromTeam(+o.dataset.i,from)}
+  const o=ev.target.closest('[data-i]');if(o)openCards(+o.dataset.i,o)
 });
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('allv').hidden)closeAll()});
-$('strip').addEventListener('click',ev=>{if(ev.target.closest('.more')){openAll();return}const b=ev.target.closest('button[data-i]');if(!b)return;openFromTeam(+b.dataset.i,b.querySelector('svg').getBoundingClientRect())});
+$('strip').addEventListener('click',ev=>{if(ev.target.closest('.more')){openAll();return}const b=ev.target.closest('button[data-i]');if(!b)return;openCards(+b.dataset.i,b)});
+// ---- carte: una a tutto schermo, sotto le altre in piccolo; si scorre a destra e sinistra ----
+let cvI=0,cvBack=null,cvGen=0;
+const cvT=$('cvt'),cvS=$('cvs');
+function cvCard(i){const x=team[i],m=monster(x.s,false);
+  return`<div class="cv-in" style="--ch:${m.hue}"><div class="cv-art">${m.svg}</div><h3>${esc(x.n)}</h3><p class="cv-role">${esc(m.role)}</p><div class="cv-chips">${m.traits.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div><p class="seed">seme: #${esc(x.s)}</p></div>`}
+function cvSet(i){
+  i=Math.max(0,Math.min(team.length-1,i));
+  const old=cvT.children[cvI];if(old)old.classList.remove('on');
+  const ot=cvS.children[cvI];if(ot)ot.classList.remove('on');
+  cvI=i;
+  // si disegnano solo la carta visibile e le vicine: va veloce anche con centinaia di mostri
+  for(let k=i-2;k<=i+2;k++){const c=cvT.children[k];if(c&&!c.firstChild)c.innerHTML=cvCard(k)}
+  cvT.children[i].classList.add('on');
+  const t=cvS.children[i];t.classList.add('on');
+  if(!t.firstChild)t.innerHTML=monster(team[i].s,false).svg;
+  cvS.scrollTo({left:t.offsetLeft-cvS.clientWidth/2+t.offsetWidth/2,behavior:'smooth'});
+  $('cvc').textContent=`${i+1} di ${team.length}`;
+  $('cvp').disabled=i===0;$('cvn').disabled=i===team.length-1;
+}
+function cvGo(i,smooth){i=Math.max(0,Math.min(team.length-1,i));cvT.scrollTo({left:i*cvT.clientWidth,behavior:smooth?'smooth':'auto'});cvSet(i)}
+function openCards(i,back){
+  const n=team.length;if(!n)return;cvBack=back||null;cvI=0;
+  cvT.innerHTML=team.map((x,k)=>`<div class="cv-s" role="group" aria-roledescription="carta" aria-label="${k+1} di ${n}: ${esc(x.n)}"></div>`).join('');
+  cvS.innerHTML=team.map((x,k)=>`<button type="button" data-k="${k}" aria-label="${esc(x.n)}"></button>`).join('');
+  $('cv').hidden=false;document.documentElement.classList.add('locked');
+  cvGo(i,false);$('cvx').focus();
+  // le miniature di sotto arrivano a blocchi
+  const gen=++cvGen;let k=0;const more=()=>{if(gen!==cvGen||$('cv').hidden)return;const end=Math.min(team.length,k+40);for(;k<end;k++){const b=cvS.children[k];if(b&&!b.firstChild)b.innerHTML=monster(team[k].s,false).svg}if(k<team.length)setTimeout(more,16)};setTimeout(more,16);
+}
+function closeCards(){$('cv').hidden=true;cvGen++;document.documentElement.classList.remove('locked');cvT.innerHTML='';cvS.innerHTML='';if(cvBack&&cvBack.isConnected)cvBack.focus();cvBack=null}
+let cvRaf=0;
+cvT.addEventListener('scroll',()=>{if(cvRaf)return;cvRaf=requestAnimationFrame(()=>{cvRaf=0;const i=Math.round(cvT.scrollLeft/cvT.clientWidth);if(i!==cvI&&!$('cv').hidden)cvSet(i)})},{passive:true});
+cvS.addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(b)cvGo(+b.dataset.k,Math.abs(+b.dataset.k-cvI)<6)});
+$('cvp').addEventListener('click',()=>cvGo(cvI-1,true));
+$('cvn').addEventListener('click',()=>cvGo(cvI+1,true));
+$('cvx').addEventListener('click',closeCards);
+// «Gioca»: porta il mostro sul palco, come prima toccandolo nella squadra
+$('cvg').addEventListener('click',()=>{const i=cvI;closeCards();closeAll();window.scrollTo({top:0});openFromTeam(i)});
+addEventListener('resize',()=>{if(!$('cv').hidden)cvT.scrollLeft=cvI*cvT.clientWidth});
+addEventListener('keydown',ev=>{if($('cv').hidden)return;
+  if(ev.key==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();closeCards()}
+  else if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'){ev.preventDefault();ev.stopImmediatePropagation();cvGo(cvI+(ev.key==='ArrowRight'?1:-1),true)}},true);
 // esporta la squadra negli appunti, per il widget di Scriptable
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e2){return false}}}
 $('exp').addEventListener('click',async()=>{const data=JSON.stringify({mostrini:1,team:team.map(x=>x.v?{s:x.s,n:x.n}:{s:x.s,n:x.n,o:1})});
