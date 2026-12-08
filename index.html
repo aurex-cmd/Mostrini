@@ -250,21 +250,26 @@ const ROLES=['Riordina le email','Sorveglia il frigo','Annaffia le piante','Rico
 'Assaggiatore ufficiale di biscotti','Districa i fili delle cuffie','Cerca il telecomando nel divano','Accompagna i calzini in lavatrice','Fa il solletico alle nuvole','Sveglia i girasoli al mattino','Lucida le stelle cadenti','Pettina i gatti spettinati','Conta le briciole sul tavolo','Fa le bolle di sapone in riunione','Archivia gli sbadigli','Custode delle chiavi perse','Massaggiatore di cuscini','Collaudatore di pozzanghere','Ispettore delle pantofole','Allenatore di lumache','Insegna a fischiare ai bollitori','Doppiatore di starnuti','Trova sempre il parcheggio','Rimbocca le coperte ai calzini',
 'Annusa le torte prima che escano dal forno','Ripara gli ombrelli girati dal vento','Sorride ai lunedì','Fa compagnia alle lavatrici','Dà i nomi alle nuvole','Raccoglie i sogni dimenticati','Mette in fila i pastelli','Organizza feste per i bruchi','Consola i palloncini sgonfi','Imita il rumore del frigorifero','Regista di ombre cinesi','Pilota di carrelli della spesa','Riordina le stelle nel cielo','Saluta i piccioni uno per uno','Prepara il tè per i fantasmi','Tiene il tempo per i grilli','Scioglie i nodi delle scarpe','Allarga i maglioni ristretti','Cerca la fine dell\'arcobaleno','Fa la guardia all\'ultimo biscotto','Corregge i compiti dei pappagalli','Gonfia le ciambelle da piscina','Ritrova il tappo della penna','Spiega le barzellette ai pinguini','Abbraccia i cactus (con cautela)','Misura la morbidezza dei cuscini','Ripara i sogni rotti','Addestra le zanzare a stare lontane','Accorda i campanelli delle biciclette','Cuoco di pancake a forma di mostro','Scaccia i mostri sotto il letto (per lavoro)','Postino delle lettere a Babbo Natale','Annaffia i cactus di plastica','Cronometra le lumache','Tiene il conto dei salti dei canguri','Riscalda i piedi freddi','Bibliotecario di fumetti'];
 
-// easter egg: scrivendo "Ettore" arriva lui, il gatto tigrato (illustrazione scontornata in ettore.webp)
-function ettore(live){
+// easter egg: scrivendo "Ettore" o "Cecilia" arrivano loro (illustrazioni scontornate in ettore.webp e cecilia.webp)
+function pic(live,o){
   const id='m'+(++uid),VB='viewBox="0 0 400 430" xmlns="http://www.w3.org/2000/svg"';
-  const s=360/989,x0=200-795*s/2,y0=44;
-  const art=`<image href="ettore.webp" x="${f(x0)}" y="${y0}" width="${f(795*s)}" height="360" preserveAspectRatio="xMidYMid meet"/>`;
+  const s=o.h/o.ih,w=o.iw*s,x0=200-w/2,y0=404-o.h,X=x=>x0+x*s,Y=y=>y0+y*s;
+  const art=`<image href="${o.src}" x="${f(x0)}" y="${f(y0)}" width="${f(w)}" height="${o.h}" preserveAspectRatio="xMidYMid meet"/>`;
   // palpebre: appaiono un attimo per far sbattere gli occhi (e restano chiuse quando strizza)
-  const lid=(x,y,r)=>`<g class="lid"><circle cx="${f(x)}" cy="${f(y)}" r="${f(r+3)}" fill="rgb(168,126,115)" filter="url(#${id}e)"/><path d="M${f(x-r)},${f(y+1)} Q${f(x)},${f(y+r*.7)} ${f(x+r)},${f(y+1)}" stroke="#2a1a16" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
-  const face=`<defs><filter id="${id}e" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><g class="lids${live?' lidblink':''}">${lid(x0+465.1*s,y0+304.3*s,17.3)}${lid(x0+622.4*s,y0+301*s,16.6)}</g>`;
-  const shadow=`<filter id="${id}b" x="-30%" y="-250%" width="160%" height="600%"><feGaussianBlur stdDeviation="6"/></filter><ellipse cx="200" cy="406" rx="125" ry="9" fill="#000" opacity=".14" filter="url(#${id}b)"/>`;
+  const lid=([x,y,r])=>`<g class="lid"><circle cx="${f(X(x))}" cy="${f(Y(y))}" r="${f(r*s+3)}" fill="${o.lid}" filter="url(#${id}e)"/><path d="M${f(X(x)-r*s)},${f(Y(y)+1)} Q${f(X(x))},${f(Y(y)+r*s*.7)} ${f(X(x)+r*s)},${f(Y(y)+1)}" stroke="${o.lash}" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+  const face=`<defs><filter id="${id}e" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><g class="lids${live?' lidblink':''}">${o.eyes.map(lid).join('')}</g>`;
+  const shadow=`<filter id="${id}b" x="-30%" y="-250%" width="160%" height="600%"><feGaussianBlur stdDeviation="6"/></filter><ellipse cx="200" cy="406" rx="${o.sh}" ry="9" fill="#000" opacity=".14" filter="url(#${id}b)"/>`;
   const svg=`<svg ${VB}><defs></defs>${shadow}${art}</svg>`;
   const html=live?`<svg class="shw" ${VB} style="transform-origin:50% ${f(406/4.3)}%">${shadow}</svg><div class="mon"><div class="ent" style="transform-origin:50% ${f(404/4.3)}%"><div class="rx" style="--ob:${f(404/4.3)}%;--oc:${f(222/4.3)}%"><svg class="art" ${VB}>${art}</svg><svg class="face" ${VB}>${face}</svg></div></div></div>`:'';
-  return{svg,html,name:'Ettore',traits:['Sornione','Regale'],role:'Gatto. Il vero capo di tutti i mostrini',hue:20,head:[f(x0+543*s),68],hat:false};
+  return{svg,html,name:o.name,traits:o.traits,role:o.role,hue:o.hue,head:[f(X(o.head[0])),f(Y(o.head[1]))],hat:false};
 }
+const ettore=live=>pic(live,{src:'ettore.webp',iw:795,ih:989,h:360,sh:125,lid:'rgb(168,126,115)',lash:'#2a1a16',
+  eyes:[[465.1,304.3,47.5],[622.4,301,45.6]],head:[543,65.9],name:'Ettore',traits:['Sornione','Regale'],role:'Gatto. Il vero capo di tutti i mostrini',hue:20});
+const cecilia=live=>pic(live,{src:'cecilia.webp',iw:592,ih:1237,h:372,sh:80,lid:'rgb(246,178,118)',lash:'#7a3d1c',
+  eyes:[[190,271,31],[309,302,34]],head:[270,25],name:'Cecilia',traits:['Golosa','Curiosa'],role:'Assaggiatrice ufficiale di biscotti al cioccolato',hue:330});
 function monster(seed,live){
   if(seed==='ettore')return ettore(live);
+  if(seed==='cecilia')return cecilia(live);
   const r=rng(hash(seed)),R=(a,b)=>a+r()*(b-a),pick=a=>a[Math.floor(r()*a.length)],ch=p=>r()<p;
   const id='m'+(++uid),cx=200,cy=222;
   let Rad=R(88,108),sx=R(.84,1.12),sy=R(.84,1.06);
