@@ -96,6 +96,14 @@ button:focus-visible,input:focus-visible{outline:3px solid hsl(var(--h) 80% 55%)
 .cta-ring{padding:6px;border-radius:99px;background:linear-gradient(90deg,hsl(var(--h) 90% 85% / .7),hsl(calc(var(--h) + 60) 90% 85% / .7))}
 .cta{width:100%;height:58px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font:600 17px Figtree,sans-serif;cursor:pointer}
 .cta:active,.ghost:active{transform:scale(.98)}
+.cta{white-space:nowrap}.cta .ns{display:none}
+@media(max-width:359px){.cta .nl{display:none}.cta .ns{display:inline}}
+.back{width:48px;padding:0;display:grid;place-items:center;flex:none}
+.back[disabled]{opacity:.35;cursor:default}.back[disabled]:active{transform:none}
+/* scorrendo tra i mostri: quello nuovo entra dal lato giusto */
+.stage.inL{animation:inL .32s cubic-bezier(.2,.9,.3,1)}.stage.inR{animation:inR .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes inL{from{transform:translateX(60px);opacity:.2}}@keyframes inR{from{transform:translateX(-60px);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.stage.inL,.stage.inR{animation:none}}
 .team{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
 .team-h{display:flex;justify-content:space-between;align-items:baseline}
 .team h2{font-size:16px;margin:0}
@@ -210,8 +218,9 @@ html.locked,html.locked body{overflow:hidden}
       <div class="seed" id="seed"></div>
     </div>
     <div style="display:flex;gap:8px;align-items:center;margin-top:16px">
+      <button class="ghost back" id="back" type="button" aria-label="Mostro precedente" title="Mostro precedente" disabled><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 14 4 9l5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
       <button class="ghost" id="save" type="button">Tieni</button>
-      <div class="cta-ring" style="flex:1"><button class="cta" id="new" type="button">Nuovo mostriciattolo</button></div>
+      <div class="cta-ring" style="flex:1"><button class="cta" id="new" type="button" aria-label="Nuovo mostriciattolo">Nuovo <span class="nl">mostriciattolo</span><span class="ns">mostro</span></button></div>
     </div>
     <form id="f"><input id="q" maxlength="24" placeholder="Un nome o un seme" aria-label="Nome o seme da cui generare il mostriciattolo"><button class="ghost" type="submit">Evoca</button></form>
     </div>
@@ -498,7 +507,23 @@ function show(seed,label,from){
   $('chips').innerHTML=m.traits.map(t=>`<span class="chip">${esc(t)}</span>`).join('');
   $('seed').textContent='seme: #'+seed;
   $('save').textContent=team.some(x=>x.s===seed)?'Già in squadra':'Tieni';
+  hpush(seed,custom);
 }
+// ---- cronologia: si torna ai mostri visti prima (gli ultimi 50, anche dopo aver chiuso l'app) ----
+let hist=[],hpos=-1,hnav=false;
+try{const h=JSON.parse(localStorage.getItem('mostrini-hist')||'null');if(h&&Array.isArray(h.l)){hist=h.l.filter(x=>x&&typeof x.s==='string').slice(-50);hpos=hist.length-1}}catch(e){}
+const hstore=()=>{try{localStorage.setItem('mostrini-hist',JSON.stringify({l:hist}))}catch(e){}};
+const hbtn=()=>{$('back').disabled=hpos<=0};
+function hpush(seed,label){
+  if(hnav)return;
+  const c=hist[hpos];if(c&&c.s===seed&&c.n===(label||''))return;
+  hist=hist.slice(0,hpos+1);hist.push({s:seed,n:label||''});if(hist.length>50)hist=hist.slice(-50);
+  hpos=hist.length-1;hstore();hbtn();
+}
+function slide(dir){const st=$('stage');st.classList.remove('inL','inR');void st.offsetWidth;st.classList.add(dir);setTimeout(()=>st.classList.remove(dir),360)}
+function goBack(){if(hpos<=0)return;hpos--;const x=hist[hpos];hnav=true;$('q').value='';show(x.s,x.n);hnav=false;hbtn();slide('inR')}
+// avanti: se eri tornato indietro ripercorre la cronologia, altrimenti fa un mostro nuovo
+function goNext(){$('q').value='';if(hpos<hist.length-1){hpos++;const x=hist[hpos];hnav=true;show(x.s,x.n);hnav=false;hbtn()}else show(rand());slide('inL')}
 function renderTeam(){
   $('strip').innerHTML=team.length?team.slice(0,STRIP).map((x,i)=>`<button type="button" data-i="${i}" aria-label="${esc(x.n)}">${monster(x.s,false).svg}</button>`).join('')
       +(team.length>STRIP?`<button type="button" class="more" aria-label="Vedi tutti i ${team.length} mostriciattoli">+${team.length-STRIP}</button>`:'')
@@ -509,6 +534,7 @@ function renderTeam(){
 }
 
 $('new').addEventListener('click',()=>{$('q').value='';show(rand())});
+$('back').addEventListener('click',goBack);
 $('f').addEventListener('submit',ev=>{ev.preventDefault();
   let v=$('q').value.trim().replace(/^seme:\s*/i,'');if(!v)return;
   if(/^#./.test(v)){show(v.slice(1).trim().toLowerCase());return}
@@ -734,9 +760,14 @@ function react(x,y){
 // blocca lo zoom di tutta la pagina su iPhone (Safari ignora user-scalable=no)
 for(const g of['gesturestart','gesturechange','gestureend'])document.addEventListener(g,ev=>ev.preventDefault(),{passive:false});
 document.addEventListener('touchmove',ev=>{if(ev.touches.length>1||(ev.scale&&ev.scale!==1))ev.preventDefault()},{passive:false});
-$('stage').addEventListener('click',ev=>{const b=$('stage').getBoundingClientRect();react(ev.clientX?ev.clientX-b.left:b.width/2,ev.clientY?ev.clientY-b.top:b.height*.45)});
+// swipe sul mostro: verso destra torna indietro, verso sinistra va avanti
+let sw0=null,swAt=0;
+$('stage').addEventListener('touchstart',ev=>{sw0=ev.touches.length===1?{x:ev.touches[0].clientX,y:ev.touches[0].clientY,t:Date.now()}:null},{passive:true});
+$('stage').addEventListener('touchend',ev=>{if(!sw0)return;const t=ev.changedTouches[0],dx=t.clientX-sw0.x,dy=t.clientY-sw0.y,dt=Date.now()-sw0.t;sw0=null;
+  if(Math.abs(dx)>45&&Math.abs(dx)>1.5*Math.abs(dy)&&dt<800){swAt=Date.now();if(dx>0)goBack();else goNext()}},{passive:true});
+$('stage').addEventListener('click',ev=>{if(Date.now()-swAt<500)return;const b=$('stage').getBoundingClientRect();react(ev.clientX?ev.clientX-b.left:b.width/2,ev.clientY?ev.clientY-b.top:b.height*.45)});
 $('stage').addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();const b=$('stage').getBoundingClientRect();react(b.width/2,b.height*.45)}});
-document.addEventListener('keydown',ev=>{if(ev.key==='ArrowRight'&&document.activeElement!==$('q')&&$('allv').hidden&&$('cfm').hidden){$('q').value='';show(rand())}});
+document.addEventListener('keydown',ev=>{if((ev.key==='ArrowRight'||ev.key==='ArrowLeft')&&document.activeElement!==$('q')&&$('allv').hidden&&$('cfm').hidden&&$('cv').hidden){ev.key==='ArrowRight'?goNext():goBack()}});
 
 renderTeam();
 show(rand());
