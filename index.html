@@ -256,7 +256,7 @@ function pic(live,o){
   const s=o.h/o.ih,w=o.iw*s,x0=200-w/2,y0=404-o.h,X=x=>x0+x*s,Y=y=>y0+y*s;
   const art=`<image href="${o.src}" x="${f(x0)}" y="${f(y0)}" width="${f(w)}" height="${o.h}" preserveAspectRatio="xMidYMid meet"/>`;
   // palpebre: appaiono un attimo per far sbattere gli occhi (e restano chiuse quando strizza)
-  const lid=([x,y,r])=>`<g class="lid"><circle cx="${f(X(x))}" cy="${f(Y(y))}" r="${f(r*s+3)}" fill="${o.lid}" filter="url(#${id}e)"/><path d="M${f(X(x)-r*s)},${f(Y(y)+1)} Q${f(X(x))},${f(Y(y)+r*s*.7)} ${f(X(x)+r*s)},${f(Y(y)+1)}" stroke="${o.lash}" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+  const lid=([x,y,r])=>`<g class="lid"${o.tilt?` transform="rotate(${o.tilt} ${f(X(x))} ${f(Y(y))})"`:''}><circle cx="${f(X(x))}" cy="${f(Y(y))}" r="${f(r*s+3)}" fill="${o.lid}" filter="url(#${id}e)"/><path d="M${f(X(x)-r*s)},${f(Y(y)+1)} Q${f(X(x))},${f(Y(y)+r*s*.7)} ${f(X(x)+r*s)},${f(Y(y)+1)}" stroke="${o.lash}" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
   const face=`<defs><filter id="${id}e" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><g class="lids${live?' lidblink':''}">${o.eyes.map(lid).join('')}</g>`;
   const shadow=`<filter id="${id}b" x="-30%" y="-250%" width="160%" height="600%"><feGaussianBlur stdDeviation="6"/></filter><ellipse cx="200" cy="406" rx="${o.sh}" ry="9" fill="#000" opacity=".14" filter="url(#${id}b)"/>`;
   const svg=`<svg ${VB}><defs></defs>${shadow}${art}</svg>`;
@@ -266,7 +266,7 @@ function pic(live,o){
 const ettore=live=>pic(live,{src:'ettore.webp',iw:795,ih:989,h:360,sh:125,lid:'rgb(168,126,115)',lash:'#2a1a16',
   eyes:[[465.1,304.3,47.5],[622.4,301,45.6]],head:[543,65.9],name:'Ettore',traits:['Sornione','Regale'],role:'Gatto. Il vero capo di tutti i mostrini',hue:20});
 const cecilia=live=>pic(live,{src:'cecilia.webp',iw:592,ih:1237,h:372,sh:80,lid:'rgb(246,178,118)',lash:'#7a3d1c',
-  eyes:[[190,271,31],[309,302,34]],head:[270,25],name:'Cecilia',traits:['Golosa','Curiosa'],role:'Assaggiatrice ufficiale di biscotti al cioccolato',hue:330});
+  eyes:[[190,272,33],[309,302,33]],tilt:14,head:[270,25],name:'Cecilia',traits:['Golosa','Curiosa'],role:'Assaggiatrice ufficiale di biscotti al cioccolato',hue:330});
 function monster(seed,live){
   if(seed==='ettore')return ettore(live);
   if(seed==='cecilia')return cecilia(live);
