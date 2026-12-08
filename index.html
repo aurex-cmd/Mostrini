@@ -318,6 +318,9 @@ function monster(seed,live){
   if(kind==='flower')H.push([Math.floor(R(4,8)),R(.07,.13),R(0,6.3)]);
   if(kind==='bean')H.push([2,R(.06,.1),R(0,6.3)]);
   for(let i=0;i<(kind==='round'?1:2);i++)H.push([Math.floor(R(2,5)),R(.015,kind==='blob'?.085:.035),R(0,6.3)]);
+  // forme più tonde (da dicembre 2026): blob meno bitorzoluti; i mostri già in squadra restano com'erano
+  const r5=!(typeof OLD5!=='undefined'&&OLD5.has(seed));
+  if(r5&&kind==='blob')for(const h of H){h[0]=Math.min(h[0],3);h[1]*=.42}
   // forme nuove: secondo generatore, così i mostri già salvati restano per lo più uguali
   const v=rng(hash(seed+'~v2')),V=(a,b)=>a+v()*(b-a),vpick=a=>a[Math.floor(v()*a.length)];
   let shape=()=>1;
@@ -366,7 +369,7 @@ function monster(seed,live){
 
   const h1=Math.floor(R(0,360)),h2=(h1+(ch(.5)?1:-1)*R(25,70)+360)%360,s=Math.floor(R(68,92));
   const light=`hsl(${h1} ${s}% 82%)`,mid=`hsl(${h1} ${s}% 64%)`,edge=`hsl(${f(h2)} ${s}% 56%)`,dark=`hsl(${f(h2)} 50% 30%)`,acc=`hsl(${(h1+170)%360} 85% 62%)`;
-  const fur=ch(.3),wob=fur?0:R(0,9),nseed=Math.floor(R(1,999));
+  const fur=ch(.3),wob=fur?0:R(0,9)*(r5?.25:1),nseed=Math.floor(R(1,999));
 
   // accessories
   let topX=ch(.62)?pick(['ears','horns','antennae','leaf','tuft','ears']):null;
@@ -486,6 +489,8 @@ let cur='',custom='';
 let team=[];try{team=JSON.parse(localStorage.getItem('mostrini-team')||'[]')}catch(e){}
 // mostrini tenuti prima della forma budino: restano disegnati come allora
 const OLDT=new Set(team.filter(x=>!x.v).map(x=>x.s));
+// mostrini tenuti prima delle forme più tonde: restano con il contorno di allora
+const OLD5=new Set(team.filter(x=>!x.v||x.v<5).map(x=>x.s));
 const MAXT=999,STRIP=24; // squadra fino a 999 mostri; nella striscia se ne vedono 24
 const store=()=>{try{localStorage.setItem('mostrini-team',JSON.stringify(team))}catch(e){}};
 const rand=()=>{let r;do r=Math.random().toString(36).slice(2,8);while(r.length<6||!/\d/.test(r));return r};
@@ -535,7 +540,7 @@ $('f').addEventListener('submit',ev=>{ev.preventDefault();
   // un seme copiato (6 lettere/cifre, almeno una cifra) ridà il mostro con il suo nome originale
   if(/^[a-z0-9]{6}$/i.test(v)&&/\d/.test(v)){show(v.toLowerCase());return}
   show(v.toLowerCase(),v.charAt(0).toUpperCase()+v.slice(1))});
-$('save').addEventListener('click',()=>{if(team.some(x=>x.s===cur))return;team.unshift({s:cur,n:$('name').textContent,v:4});team=team.slice(0,MAXT);store();renderTeam();$('save').textContent='Già in squadra';celebrate()});
+$('save').addEventListener('click',()=>{if(team.some(x=>x.s===cur))return;team.unshift({s:cur,n:$('name').textContent,v:5});team=team.slice(0,MAXT);store();renderTeam();$('save').textContent='Già in squadra';celebrate()});
 // svuotare la squadra chiede conferma
 const cfmClose=()=>{$('cfm').hidden=true;$('clear').hidden||$('clear').focus()};
 $('clear').addEventListener('click',()=>{const n=team.length;
@@ -610,7 +615,7 @@ addEventListener('keydown',ev=>{if($('cv').hidden)return;
   else if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'){ev.preventDefault();ev.stopImmediatePropagation();cvGo(cvI+(ev.key==='ArrowRight'?1:-1),true)}},true);
 // esporta la squadra negli appunti, per il widget di Scriptable
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e2){return false}}}
-$('exp').addEventListener('click',async()=>{const data=JSON.stringify({mostrini:1,team:team.map(x=>x.v?{s:x.s,n:x.n}:{s:x.s,n:x.n,o:1})});
+$('exp').addEventListener('click',async()=>{const data=JSON.stringify({mostrini:1,team:team.map(x=>{const e={s:x.s,n:x.n};if(!x.v)e.o=1;if(!x.v||x.v<5)e.r=1;return e})});
   const ok=await copyText(data);$('exp').textContent=ok?'Copiata!':'Copia non riuscita';setTimeout(()=>$('exp').textContent='Esporta',1800)});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('#'+cur);$('copy').textContent='Copiato'}catch(e){$('copy').textContent='#'+cur}setTimeout(()=>$('copy').textContent='Copia seme',1600)});
 // ---- reazioni al tocco ----

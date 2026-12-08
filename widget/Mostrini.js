@@ -21,7 +21,7 @@ const hash=s=>{let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const f=n=>Math.round(n*10)/10;
 let uid=0;
-let OLDT=new Set();
+let OLDT=new Set(),OLD5=new Set();
 
 function smooth(p){const n=p.length;let d=`M${f(p[0][0])},${f(p[0][1])}`;
   for(let i=0;i<n;i++){const a=p[(i-1+n)%n],b=p[i],c=p[(i+1)%n],e=p[(i+2)%n];
@@ -54,6 +54,9 @@ function monster(seed,live){
   if(kind==='flower')H.push([Math.floor(R(4,8)),R(.07,.13),R(0,6.3)]);
   if(kind==='bean')H.push([2,R(.06,.1),R(0,6.3)]);
   for(let i=0;i<(kind==='round'?1:2);i++)H.push([Math.floor(R(2,5)),R(.015,kind==='blob'?.085:.035),R(0,6.3)]);
+  // forme più tonde (da dicembre 2026): blob meno bitorzoluti; i mostri già in squadra restano com'erano
+  const r5=!(typeof OLD5!=='undefined'&&OLD5.has(seed));
+  if(r5&&kind==='blob')for(const h of H){h[0]=Math.min(h[0],3);h[1]*=.42}
   const v=rng(hash(seed+'~v2')),V=(a,b)=>a+v()*(b-a),vpick=a=>a[Math.floor(v()*a.length)];
   let shape=()=>1;
   if(v()<.5){
@@ -99,7 +102,7 @@ function monster(seed,live){
 
   const h1=Math.floor(R(0,360)),h2=(h1+(ch(.5)?1:-1)*R(25,70)+360)%360,s=Math.floor(R(68,92));
   const light=`hsl(${h1} ${s}% 82%)`,mid=`hsl(${h1} ${s}% 64%)`,edge=`hsl(${f(h2)} ${s}% 56%)`,dark=`hsl(${f(h2)} 50% 30%)`,acc=`hsl(${(h1+170)%360} 85% 62%)`;
-  const fur=ch(.3),wob=fur?0:R(0,9),nseed=Math.floor(R(1,999));
+  const fur=ch(.3),wob=fur?0:R(0,9)*(r5?.25:1),nseed=Math.floor(R(1,999));
 
   let topX=ch(.62)?pick(['ears','horns','antennae','leaf','tuft','ears']):null;
   const botX=ch(.5)?pick(['legs','tentacles','legs']):null;
@@ -206,7 +209,7 @@ function monster(seed,live){
   return{svg,name,traits:[t1,t2],role:jobOf(seed,pick(ROLES)),hue:h1};
 }
 const rand=()=>{let r;do r=Math.random().toString(36).slice(2,8);while(r.length<6||!/\d/.test(r));return r};
-return{monster,rand,setOld:a=>{OLDT=new Set(a)}};
+return{monster,rand,setOld:(a,b)=>{OLDT=new Set(a);OLD5=new Set(b||[])}};
 }
 
 // disegna i mostri in una WebView e li restituisce come PNG (base64)
@@ -216,7 +219,7 @@ async function renderAll(items, old) {
   // l'ultima espressione deve restituire un valore semplice: una Promise darebbe «tipo non supportato»
   const js = `{
   const L=(${LIB.toString()})();
-  L.setOld(${JSON.stringify(old)});
+  L.setOld(${JSON.stringify(old.o||old)},${JSON.stringify(old.r||[])});
   const items=${JSON.stringify(items)};
   (async()=>{try{
     const W=${PX},H=Math.round(W*430/400),out=[];
@@ -272,7 +275,7 @@ async function importTeam(idx) {
   }
   let team = d.team.filter(x => x.s && !['ettore','cecilia','babbo natale'].includes(x.s)); // Ettore, Cecilia e Babbo Natale sono disegni: non si ridisegna qui
   if (team.length > MAX_TEAM) team = shuffle(team).slice(0, MAX_TEAM);
-  const old = team.filter(x => x.o).map(x => x.s);
+  const old = { o: team.filter(x => x.o).map(x => x.s), r: team.filter(x => x.r).map(x => x.s) };
   const n = await saveGroup(idx, 'team', team.map(x => ({ s: x.s, n: x.n })), old);
   await say('Squadra importata', `${n} mostrini pronti per il widget.`);
 }
