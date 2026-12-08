@@ -1,6 +1,6 @@
 // Mostrini: tiene in memoria i file dell'app, così funziona anche offline.
-const CACHE = 'mostrini-v5';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-32.png', './icon-180.png', './icon-192.png', './icon-512.png', './ettore.webp', './cecilia.webp'];
+const CACHE = 'mostrini-v6';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-32.png', './icon-180.png', './icon-192.png', './icon-512.png', './ettore.webp', './cecilia.webp', './babbo.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

@@ -270,7 +270,7 @@ async function importTeam(idx) {
     await say('Appunti vuoti', 'Apri Mostrini casuali, tocca «Esporta» sotto «La tua squadra», poi torna qui e riprova.');
     return;
   }
-  let team = d.team.filter(x => x.s && x.s !== 'ettore' && x.s !== 'cecilia'); // Ettore e Cecilia sono disegni: non si ridisegna qui
+  let team = d.team.filter(x => x.s && !['ettore','cecilia','babbo natale'].includes(x.s)); // Ettore, Cecilia e Babbo Natale sono disegni: non si ridisegna qui
   if (team.length > MAX_TEAM) team = shuffle(team).slice(0, MAX_TEAM);
   const old = team.filter(x => x.o).map(x => x.s);
   const n = await saveGroup(idx, 'team', team.map(x => ({ s: x.s, n: x.n })), old);

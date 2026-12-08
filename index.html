@@ -282,7 +282,7 @@ const ROLES=['Riordina le email','Sorveglia il frigo','Annaffia le piante','Rico
 'Assaggiatore ufficiale di biscotti','Districa i fili delle cuffie','Cerca il telecomando nel divano','Accompagna i calzini in lavatrice','Fa il solletico alle nuvole','Sveglia i girasoli al mattino','Lucida le stelle cadenti','Pettina i gatti spettinati','Conta le briciole sul tavolo','Fa le bolle di sapone in riunione','Archivia gli sbadigli','Custode delle chiavi perse','Massaggiatore di cuscini','Collaudatore di pozzanghere','Ispettore delle pantofole','Allenatore di lumache','Insegna a fischiare ai bollitori','Doppiatore di starnuti','Trova sempre il parcheggio','Rimbocca le coperte ai calzini',
 'Annusa le torte prima che escano dal forno','Ripara gli ombrelli girati dal vento','Sorride ai lunedì','Fa compagnia alle lavatrici','Dà i nomi alle nuvole','Raccoglie i sogni dimenticati','Mette in fila i pastelli','Organizza feste per i bruchi','Consola i palloncini sgonfi','Imita il rumore del frigorifero','Regista di ombre cinesi','Pilota di carrelli della spesa','Riordina le stelle nel cielo','Saluta i piccioni uno per uno','Prepara il tè per i fantasmi','Tiene il tempo per i grilli','Scioglie i nodi delle scarpe','Allarga i maglioni ristretti','Cerca la fine dell\'arcobaleno','Fa la guardia all\'ultimo biscotto','Corregge i compiti dei pappagalli','Gonfia le ciambelle da piscina','Ritrova il tappo della penna','Spiega le barzellette ai pinguini','Abbraccia i cactus (con cautela)','Misura la morbidezza dei cuscini','Ripara i sogni rotti','Addestra le zanzare a stare lontane','Accorda i campanelli delle biciclette','Cuoco di pancake a forma di mostro','Scaccia i mostri sotto il letto (per lavoro)','Postino delle lettere a Babbo Natale','Annaffia i cactus di plastica','Cronometra le lumache','Tiene il conto dei salti dei canguri','Riscalda i piedi freddi','Bibliotecario di fumetti'];
 
-// easter egg: scrivendo "Ettore" o "Cecilia" arrivano loro (illustrazioni scontornate in ettore.webp e cecilia.webp)
+// easter egg: scrivendo "Ettore", "Cecilia" o "Babbo Natale" arrivano loro (illustrazioni scontornate in .webp)
 function pic(live,o){
   const id='m'+(++uid),VB='viewBox="0 0 400 430" xmlns="http://www.w3.org/2000/svg"';
   const s=o.h/o.ih,w=o.iw*s,x0=200-w/2,y0=404-o.h,X=x=>x0+x*s,Y=y=>y0+y*s;
@@ -299,9 +299,13 @@ const ettore=live=>pic(live,{src:'ettore.webp',iw:795,ih:989,h:360,sh:125,lid:'r
   eyes:[[465.1,304.3,47.5],[622.4,301,45.6]],head:[543,65.9],name:'Ettore',traits:['Sornione','Regale'],role:'Gatto. Il vero capo di tutti i mostrini',hue:20});
 const cecilia=live=>pic(live,{src:'cecilia.webp',iw:592,ih:1237,h:372,sh:80,lid:'rgb(246,178,118)',lash:'#7a3d1c',
   eyes:[[190,272,33],[309,302,33]],tilt:14,head:[270,25],name:'Cecilia',traits:['Golosa','Curiosa'],role:'Assaggiatrice ufficiale di biscotti al cioccolato',hue:330});
+const babbo=live=>pic(live,{src:'babbo.webp',iw:897,ih:1167,h:364,sh:110,lid:'rgb(250,182,124)',lash:'#7a3d1c',
+  eyes:[[310,290,30],[438,323,30]],tilt:14,head:[470,20],name:'Babbo Natale',traits:['Generoso','Allegro'],role:'Consegna tutti i regali in una notte sola',hue:355});
+const EGGS={ettore,cecilia,'babbo natale':babbo};
+// altri modi di scrivere gli stessi nomi
+const EGGALIAS={'babbonatale':'babbo natale','babbo':'babbo natale','santa claus':'babbo natale','santa':'babbo natale'};
 function monster(seed,live){
-  if(seed==='ettore')return ettore(live);
-  if(seed==='cecilia')return cecilia(live);
+  if(EGGS[seed])return EGGS[seed](live);
   const r=rng(hash(seed)),R=(a,b)=>a+r()*(b-a),pick=a=>a[Math.floor(r()*a.length)],ch=p=>r()<p;
   const id='m'+(++uid),cx=200,cy=222;
   let Rad=R(88,108),sx=R(.84,1.12),sy=R(.84,1.06);
@@ -508,6 +512,7 @@ $('new').addEventListener('click',()=>{$('q').value='';show(rand())});
 $('f').addEventListener('submit',ev=>{ev.preventDefault();
   let v=$('q').value.trim().replace(/^seme:\s*/i,'');if(!v)return;
   if(/^#./.test(v)){show(v.slice(1).trim().toLowerCase());return}
+  {const k=v.toLowerCase().replace(/\s+/g,' ');if(EGGS[k]||EGGALIAS[k]){show(EGGALIAS[k]||k);return}}
   // un seme copiato (6 lettere/cifre, almeno una cifra) ridà il mostro con il suo nome originale
   if(/^[a-z0-9]{6}$/i.test(v)&&/\d/.test(v)){show(v.toLowerCase());return}
   show(v.toLowerCase(),v.charAt(0).toUpperCase()+v.slice(1))});
