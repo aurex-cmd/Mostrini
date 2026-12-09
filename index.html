@@ -355,6 +355,7 @@ function monster(seed,live){
   // bordi più lisci (da dicembre 2026); i mostri già in squadra restano com'erano
   const r5=!(typeof OLD5!=='undefined'&&OLD5.has(seed));
   const r6=!(typeof OLD6!=='undefined'&&OLD6.has(seed));
+  const r7=!(typeof OLD7!=='undefined'&&OLD7.has(seed));
   // forme nuove: secondo generatore, così i mostri già salvati restano per lo più uguali
   const v=rng(hash(seed+'~v2')),V=(a,b)=>a+v()*(b-a),vpick=a=>a[Math.floor(v()*a.length)];
   let shape=()=>1;
@@ -458,7 +459,8 @@ ${[-19,0,19].map((a,i)=>i===1?`<ellipse cx="0" cy="-4.5" rx="6" ry="5" fill="url
   if(extra==='ali'){const [x0,y0]=pt(Math.PI+.35),[x1,y1]=pt(-.35),sc=A(.8,1.1)*(sx>1.25?.68:1);
     for(const [k,x,y] of [[-1,x0,y0],[1,x1,y1]])back+=`<path transform="translate(${f(x-k*14)} ${f(y)}) scale(${f(k*sc)} ${f(sc)})" d="M0,0 C18,-46 72,-58 86,-24 C66,-26 62,-6 44,-8 C40,6 20,6 0,0Z" fill="#fff" stroke="${light}" stroke-width="3" stroke-linejoin="round"/>`}
   if(extra==='coda'){const k=ar()<.5?-1:1,[x,y]=pt(k>0?.55:Math.PI-.55),ex=x+k*62,ey=y-46;
-    back+=`<path d="M${f(x-k*12)},${f(y)} C${f(x+k*44)},${f(y+18)} ${f(x+k*70)},${f(y-8)} ${f(ex)},${f(ey)}" stroke="${edge}" stroke-width="11.5" fill="none" stroke-linecap="round"/><path d="M${f(ex)},${f(ey+10)} l${f(-k*10)},-8 l${f(k*6)},-14 l${f(k*10)},12Z" fill="${dark}" stroke="${dark}" stroke-width="5" stroke-linejoin="round"/>`}
+    // dai mostrini nuovi la coda va dietro a braccia e gambe
+    const ta=`<path d="M${f(x-k*12)},${f(y)} C${f(x+k*44)},${f(y+18)} ${f(x+k*70)},${f(y-8)} ${f(ex)},${f(ey)}" stroke="${edge}" stroke-width="11.5" fill="none" stroke-linecap="round"/><path d="M${f(ex)},${f(ey+10)} l${f(-k*10)},-8 l${f(k*6)},-14 l${f(k*10)},12Z" fill="${dark}" stroke="${dark}" stroke-width="5" stroke-linejoin="round"/>`;back=r7?ta+back:back+ta}
 
   // face
   const style=pick(['dot','pill','googly','black','sleepy','happy','googly','dot']);
@@ -544,6 +546,8 @@ const OLDT=new Set(team.filter(x=>!x.v).map(x=>x.s));
 const OLD5=new Set(team.filter(x=>!x.v||x.v<5).map(x=>x.s));
 // mostrini tenuti prima del pelo più folto: restano col pelo di allora
 const OLD6=new Set(team.filter(x=>!x.v||x.v<6).map(x=>x.s));
+// mostrini tenuti prima della coda dietro le braccia: restano come allora
+const OLD7=new Set(team.filter(x=>!x.v||x.v<7).map(x=>x.s));
 const MAXT=999,STRIP=24; // squadra fino a 999 mostri; nella striscia se ne vedono 24
 const store=()=>{try{localStorage.setItem('mostrini-team',JSON.stringify(team))}catch(e){}};
 const rand=()=>{let r;do r=Math.random().toString(36).slice(2,8);while(r.length<6||!/\d/.test(r));return r};
@@ -593,7 +597,7 @@ $('f').addEventListener('submit',ev=>{ev.preventDefault();
   // un seme copiato (6 lettere/cifre, almeno una cifra) ridà il mostro con il suo nome originale
   if(/^[a-z0-9]{6}$/i.test(v)&&/\d/.test(v)){show(v.toLowerCase());return}
   show(v.toLowerCase(),v.charAt(0).toUpperCase()+v.slice(1))});
-$('save').addEventListener('click',()=>{if(team.some(x=>x.s===cur))return;team.unshift({s:cur,n:$('name').textContent,v:6});team=team.slice(0,MAXT);store();renderTeam();$('save').textContent='Già in squadra';celebrate()});
+$('save').addEventListener('click',()=>{if(team.some(x=>x.s===cur))return;team.unshift({s:cur,n:$('name').textContent,v:7});team=team.slice(0,MAXT);store();renderTeam();$('save').textContent='Già in squadra';celebrate()});
 // svuotare la squadra chiede conferma
 const cfmClose=()=>{$('cfm').hidden=true;$('clear').hidden||$('clear').focus()};
 $('clear').addEventListener('click',()=>{const n=team.length;
@@ -668,7 +672,7 @@ addEventListener('keydown',ev=>{if($('cv').hidden)return;
   else if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'){ev.preventDefault();ev.stopImmediatePropagation();cvGo(cvI+(ev.key==='ArrowRight'?1:-1),true)}},true);
 // esporta la squadra negli appunti, per il widget di Scriptable
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e2){return false}}}
-$('exp').addEventListener('click',async()=>{const data=JSON.stringify({mostrini:1,team:team.map(x=>{const e={s:x.s,n:x.n};if(!x.v)e.o=1;if(!x.v||x.v<5)e.r=1;if(x.v>=6)e.q=1;return e})});
+$('exp').addEventListener('click',async()=>{const data=JSON.stringify({mostrini:1,team:team.map(x=>{const e={s:x.s,n:x.n};if(!x.v)e.o=1;if(!x.v||x.v<5)e.r=1;if(x.v>=6)e.q=1;if(x.v>=7)e.t=1;return e})});
   const ok=await copyText(data);$('exp').textContent=ok?'Copiata!':'Copia non riuscita';setTimeout(()=>$('exp').textContent='Esporta',1800)});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('#'+cur);$('copy').textContent='Copiato'}catch(e){$('copy').textContent='#'+cur}setTimeout(()=>$('copy').textContent='Copia seme',1600)});
 // ---- reazioni al tocco ----
