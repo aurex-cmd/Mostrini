@@ -87,8 +87,8 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 h1{font-size:40px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
 .role{margin:6px 0 0;color:var(--mute);font-size:16px}
 .chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px}
-.chip{font-size:13px;font-weight:500;padding:4px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
-.seed{font-size:13px;color:var(--mute)}
+.chip{white-space:nowrap;flex-shrink:0;font-size:13px;font-weight:500;padding:4px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.seed{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 form{display:flex;gap:8px;margin:12px 0 0}
 input{flex:1;font:16px Figtree,sans-serif;height:48px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 18px}
 button:focus-visible,input:focus-visible{outline:3px solid hsl(var(--h) 80% 55%);outline-offset:2px}
@@ -559,13 +559,24 @@ function show(seed,label,from){
   if(from)arrive(from);else $('stage').querySelector('.ent').classList.add('pop');
   document.documentElement.style.setProperty('--h',m.hue);
   $('name').textContent=custom||m.name;
-  $('name').style.fontSize=($('name').textContent.length>22?30:$('name').textContent.length>14?34:40)+'px';
   $('role').textContent=m.role;
   $('chips').innerHTML=m.traits.map(t=>`<span class="chip">${esc(t)}</span>`).join('');
   $('seed').textContent='seme: #'+seed;
   $('save').textContent=team.some(x=>x.s===seed)?'Già in squadra':'Tieni';
+  fitInfo();
   hpush(seed,custom);
 }
+// nome, lavoro e qualità stanno sempre nello stesso spazio, così i pulsanti sotto non si spostano:
+// il testo lungo si rimpicciolisce invece di andare a capo
+function fitBox(el,min,wrapAt){el.style.cssText='';const cs=getComputedStyle(el),max=parseFloat(cs.fontSize);
+  el.style.whiteSpace='nowrap';const h=el.getBoundingClientRect().height;el.style.height=h+'px';
+  for(let z=max;z>=max*min;z-=1){el.style.fontSize=z+'px';if(el.scrollWidth<=el.clientWidth+1)return}
+  // anche piccolo non ci sta: due righe più piccole nello stesso spazio
+  el.style.whiteSpace='normal';el.style.fontSize=f(max*wrapAt)+'px';el.style.lineHeight=f(h/2)+'px';el.style.overflow='hidden'}
+function fitInfo(){fitBox($('name'),.6,.48);fitBox($('role'),.8,.75);
+  const c=$('chips');c.style.cssText='';c.style.flexWrap='nowrap';c.style.height=c.getBoundingClientRect().height+'px';
+  for(const z of[13,12,11,10]){c.style.fontSize=z+'px';for(const x of c.children)x.style.fontSize=z+'px';if(c.scrollWidth<=c.clientWidth+1)break}}
+addEventListener('resize',()=>{if(cur)fitInfo()});
 // ---- cronologia: si torna ai mostri visti prima (gli ultimi 50, anche dopo aver chiuso l'app) ----
 let hist=[],hpos=-1,hnav=false;
 try{const h=JSON.parse(localStorage.getItem('mostrini-hist')||'null');if(h&&Array.isArray(h.l)){hist=h.l.filter(x=>x&&typeof x.s==='string').slice(-50);hpos=hist.length-1}}catch(e){}
