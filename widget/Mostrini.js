@@ -21,7 +21,7 @@ const hash=s=>{let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const f=n=>Math.round(n*10)/10;
 let uid=0;
-let OLDT=new Set(),OLD5=new Set();
+let OLDT=new Set(),OLD5=new Set(),OLD6=new Set();
 
 function smooth(p){const n=p.length;let d=`M${f(p[0][0])},${f(p[0][1])}`;
   for(let i=0;i<n;i++){const a=p[(i-1+n)%n],b=p[i],c=p[(i+1)%n],e=p[(i+2)%n];
@@ -90,6 +90,7 @@ function monster(seed,live){
   for(let i=0;i<(kind==='round'?1:2);i++)H.push([Math.floor(R(2,5)),R(.015,kind==='blob'?.085:.035),R(0,6.3)]);
   // forme più tonde (da dicembre 2026): blob meno bitorzoluti; i mostri già in squadra restano com'erano
   const r5=!(typeof OLD5!=='undefined'&&OLD5.has(seed));
+  const r6=!(typeof OLD6!=='undefined'&&OLD6.has(seed));
   if(r5&&kind==='blob')for(const h of H){h[0]=Math.min(h[0],3);h[1]*=.42}
   const v=rng(hash(seed+'~v2')),V=(a,b)=>a+v()*(b-a),vpick=a=>a[Math.floor(v()*a.length)];
   let shape=()=>1;
@@ -136,7 +137,10 @@ function monster(seed,live){
 
   const h1=Math.floor(R(0,360)),h2=(h1+(ch(.5)?1:-1)*R(25,70)+360)%360,s=Math.floor(R(68,92));
   const light=`hsl(${h1} ${s}% 82%)`,mid=`hsl(${h1} ${s}% 64%)`,edge=`hsl(${f(h2)} ${s}% 56%)`,dark=`hsl(${f(h2)} 50% 30%)`,acc=`hsl(${(h1+170)%360} 85% 62%)`;
-  const fur=ch(.3),wob=fur?0:R(0,9)*(r5?.25:1),nseed=Math.floor(R(1,999));
+  const fur0=ch(.3),wob0=fur0?0:R(0,9)*(r5?.25:1),nseed=Math.floor(R(1,999));
+  // dai mostrini nuovi: 4 su 10 pelosi, metà col pelo attuale (1) e metà più folto (2)
+  let fur=fur0?1:0,wob=wob0;
+  if(r6){const u=rng(hash(seed+'~v6'))();fur=u<.2?2:u<.4?1:0;if(!fur&&fur0)wob=rng(hash(seed+'~v6w'))()*9*.25}
 
   let topX=ch(.62)?pick(['ears','horns','antennae','leaf','tuft','ears']):null;
   const botX=ch(.5)?pick(['legs','tentacles','legs']):null;
@@ -234,7 +238,7 @@ ${[-19,0,19].map((a,i)=>i===1?`<ellipse cx="0" cy="-4.5" rx="6" ry="5" fill="url
     face+=`<g fill="none" stroke="${fc}" stroke-width="5">${ps.map(([x,y])=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr)}" fill="#fff" fill-opacity=".18"/>`).join('')}${ps.slice(1).map(([x,y],i)=>`<path d="M${f(ps[i][0]+rr)},${f(ps[i][1]-2)} Q${f((ps[i][0]+x)/2)},${f(Math.min(y,ps[i][1])-8)} ${f(x-rr)},${f(y-2)}" stroke-linecap="round"/>`).join('')}</g>`}
   const defsArt=`
 <radialGradient id="${id}c" cx="${f(R(.32,.6))}" cy="${f(R(.25,.42))}" r=".8"><stop offset="0" stop-color="${light}"/><stop offset=".45" stop-color="${mid}"/><stop offset="1" stop-color="${edge}"/></radialGradient>
-<filter id="${id}w" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="${fur?.95:.018}" numOctaves="${fur?3:2}" seed="${nseed}" result="n1"/><feDisplacementMap in="SourceGraphic" in2="n1" scale="${fur?9:f(wob)}" xChannelSelector="R" yChannelSelector="G" result="d1"/><feTurbulence type="fractalNoise" baseFrequency="1.6" seed="${nseed+3}" result="n2"/><feDisplacementMap in="d1" in2="n2" scale="${fur?2:3.2}" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="${id}w" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="${fur?(fur>1?.6:.95):.018}" numOctaves="${fur?3:2}" seed="${nseed}" result="n1"/><feDisplacementMap in="SourceGraphic" in2="n1" scale="${fur?(fur>1?20:9):f(wob)}" xChannelSelector="R" yChannelSelector="G" result="d1"/><feTurbulence type="fractalNoise" baseFrequency="1.6" seed="${nseed+3}" result="n2"/><feDisplacementMap in="d1" in2="n2" scale="${fur?2:3.2}" xChannelSelector="R" yChannelSelector="G"/></filter>
 <filter id="${id}gl" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="2.1" seed="${nseed}"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 -3.3"/><feComposite in="SourceGraphic" operator="in"/></filter>
 <filter id="${id}gd" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.9" seed="${nseed+7}"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 -3.6"/><feComposite in="SourceGraphic" operator="in"/></filter>
 <clipPath id="${id}k"><path d="${body}"/></clipPath><filter id="${id}r" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="7"/></filter>
@@ -257,7 +261,7 @@ ${[-19,0,19].map((a,i)=>i===1?`<ellipse cx="0" cy="-4.5" rx="6" ry="5" fill="url
   return{svg,name,traits:[t1,t2],role:jobOf(seed,pick(ROLES)),hue:h1};
 }
 const rand=()=>{let r;do r=Math.random().toString(36).slice(2,8);while(r.length<6||!/\d/.test(r));return r};
-return{monster,rand,setOld:(a,b)=>{OLDT=new Set(a);OLD5=new Set(b||[])}};
+return{monster,rand,setOld:(a,b,c)=>{OLDT=new Set(a);OLD5=new Set(b||[]);OLD6=new Set(c||[])}};
 }
 
 // disegna i mostri in una WebView e li restituisce come PNG (base64)
@@ -267,7 +271,7 @@ async function renderAll(items, old) {
   // l'ultima espressione deve restituire un valore semplice: una Promise darebbe «tipo non supportato»
   const js = `{
   const L=(${LIB.toString()})();
-  L.setOld(${JSON.stringify(old.o||old)},${JSON.stringify(old.r||[])});
+  L.setOld(${JSON.stringify(old.o||old)},${JSON.stringify(old.r||[])},${JSON.stringify(old.p||[])});
   const items=${JSON.stringify(items)};
   (async()=>{try{
     const W=${PX},H=Math.round(W*430/400),out=[];
@@ -323,7 +327,7 @@ async function importTeam(idx) {
   }
   let team = d.team.filter(x => x.s && !['ettore','cecilia','babbo natale'].includes(x.s)); // Ettore, Cecilia e Babbo Natale sono disegni: non si ridisegna qui
   if (team.length > MAX_TEAM) team = shuffle(team).slice(0, MAX_TEAM);
-  const old = { o: team.filter(x => x.o).map(x => x.s), r: team.filter(x => x.r).map(x => x.s) };
+  const old = { o: team.filter(x => x.o).map(x => x.s), r: team.filter(x => x.r).map(x => x.s), p: team.filter(x => !x.q).map(x => x.s) };
   const n = await saveGroup(idx, 'team', team.map(x => ({ s: x.s, n: x.n })), old);
   await say('Squadra importata', `${n} mostrini pronti per il widget.`);
 }
