@@ -13,7 +13,7 @@ const APP_URL = 'https://aurex-cmd.github.io/Mostrini/';
 const FM = FileManager.local();
 const DIR = FM.joinPath(FM.documentsDirectory(), 'mostrini');
 const IDX = FM.joinPath(DIR, 'indice.json');
-const MAX_TEAM = 60, N_RANDOM = 24, PX = 480, VER = 2;
+const MAX_TEAM = 60, N_RANDOM = 24, PX = 480, VER = 3;
 
 // ── generatore: stesso codice dell'app, eseguito in una WebView ──
 function LIB() {
@@ -21,8 +21,30 @@ const hash=s=>{let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const f=n=>Math.round(n*10)/10;
 let uid=0;
-let OLDT=new Set(),OLD5=new Set(),OLD6=new Set();
+let OLDT=new Set(),OLD5=new Set(),OLD6=new Set(),OLD7=new Set();
 
+// code nuove: partono da dietro il corpo, in ombra, e si allontanano. Tre tipi: drago, volpe, ricciolo
+function tailArt(id,k,tr,pt,cx,c){const {h1,h2,s,dark}=c;
+  const bz=(a,b,q,d,t)=>{const u=1-t;return[0,1].map(i=>u*u*u*a[i]+3*u*u*t*b[i]+3*u*t*t*q[i]+t*t*t*d[i])};
+  const tube=(cl,wf)=>{const M=cl.length-1,L=[],Rr=[];for(let i=0;i<=M;i++){const a=cl[Math.max(0,i-1)],b=cl[Math.min(M,i+1)];let tx=b[0]-a[0],ty=b[1]-a[1];const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;const w=wf(i/M)/2;
+      L.push([cl[i][0]-ty*w,cl[i][1]+tx*w]);Rr.push([cl[i][0]+ty*w,cl[i][1]-tx*w]);
+      if(i===M){const e=cl[M];L.push([e[0]+tx*w*.9,e[1]+ty*w*.9])}}
+    return smooth([...L,...Rr.reverse()])};
+  const sample=(fn,n)=>[...Array(n+1)].map((_,i)=>fn(i/n));
+  const S=pt(k>0?.8:Math.PI-.8),R0=[cx+(S[0]-cx)*.5,S[1]-8];
+  const u=tr(),kind=u<1/3?'drago':u<2/3?'volpe':'ricciolo',j=(a,b)=>a+tr()*(b-a);
+  const grad=(E,c0,c1)=>`<linearGradient id="${id}tg" gradientUnits="userSpaceOnUse" x1="${f(R0[0])}" y1="${f(R0[1])}" x2="${f(E[0])}" y2="${f(E[1])}"><stop offset=".25" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient>`;
+  const c0=`hsl(${f(h2)} ${s}% 36%)`,c1=`hsl(${f(h2)} ${s}% 58%)`;
+  if(kind==='drago'){const E=[S[0]+k*j(76,92),S[1]-j(52,74)],P=[R0,[S[0]+k*30,S[1]+24],[E[0]+k*8,E[1]+48],E],cl=sample(t=>bz(...P,t),28);
+    const a=cl[27],tx=E[0]-a[0],ty=E[1]-a[1],l=Math.hypot(tx,ty),ux=tx/l,uy=ty/l,nx=-uy,ny=ux,p=(m,n)=>`${f(E[0]+ux*m+nx*n)},${f(E[1]+uy*m+ny*n)}`;
+    return `<!--drago--><defs>${grad(E,c0,c1)}</defs><path d="${tube(cl,t=>23*(1-t)+5)}" fill="url(#${id}tg)"/><path d="M${p(-4,0)} L${p(2,-11)} Q${p(14,-9)} ${p(22,0)} Q${p(14,9)} ${p(2,11)}Z" fill="${dark}" stroke="${dark}" stroke-width="3" stroke-linejoin="round"/>`}
+  if(kind==='volpe'){const E=[S[0]+k*j(62,78),S[1]-j(90,108)],P=[R0,[S[0]+k*58,S[1]+18],[E[0]+k*50,E[1]+44],E],cl=sample(t=>bz(...P,t),30),
+      wf=t=>12+j0*Math.sin(Math.PI*(t*.82+.08))**.75,j0=j(30,37),cut=Math.round(30*.7);
+    return `<!--volpe--><defs>${grad(E,c0,`hsl(${h1} ${s}% 66%)`)}<filter id="${id}tf" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="${h1}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#${id}tf)"><path d="${tube(cl,wf)}" fill="url(#${id}tg)"/><path d="${tube(cl.slice(cut),t=>wf(.7+t*.3)*.94)}" fill="hsl(${h1} 55% 94%)"/></g>`}
+  // ricciolo: esce di lato e si arrotola
+  const Q=[S[0]+k*j(44,56),S[1]-j(4,14)],r0=j(19,24),C=[Q[0],Q[1]-r0],tw=j(1.35,1.6)*Math.PI;
+  const a1=sample(t=>bz(R0,[S[0]+k*14,S[1]+22],[Q[0]-k*18,Q[1]+2],Q,t),16),a2=sample(t=>{const ph=t*tw,r=r0*(1-.62*t),th=Math.PI/2-k*ph;return[C[0]+r*Math.cos(th),C[1]+r*Math.sin(th)]},26).slice(1),cl=[...a1,...a2];
+  return `<!--ricciolo--><defs>${grad(C,c0,c1)}</defs><path d="${tube(cl,t=>15-8*t)}" fill="url(#${id}tg)"/>`}
 function smooth(p){const n=p.length;let d=`M${f(p[0][0])},${f(p[0][1])}`;
   for(let i=0;i<n;i++){const a=p[(i-1+n)%n],b=p[i],c=p[(i+1)%n],e=p[(i+2)%n];
     d+=`C${f(b[0]+(c[0]-a[0])/6)},${f(b[1]+(c[1]-a[1])/6)} ${f(c[0]-(e[0]-b[0])/6)},${f(c[1]-(e[1]-b[1])/6)} ${f(c[0])},${f(c[1])}`}
@@ -91,6 +113,7 @@ function monster(seed,live){
   // forme più tonde (da dicembre 2026): blob meno bitorzoluti; i mostri già in squadra restano com'erano
   const r5=!(typeof OLD5!=='undefined'&&OLD5.has(seed));
   const r6=!(typeof OLD6!=='undefined'&&OLD6.has(seed));
+  const r7=!(typeof OLD7!=='undefined'&&OLD7.has(seed));
   if(r5&&kind==='blob')for(const h of H){h[0]=Math.min(h[0],3);h[1]*=.42}
   const v=rng(hash(seed+'~v2')),V=(a,b)=>a+v()*(b-a),vpick=a=>a[Math.floor(v()*a.length)];
   let shape=()=>1;
@@ -189,8 +212,10 @@ ${[[-30,-30],[0,-38],[30,-30]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="5.2"
 ${[-19,0,19].map((a,i)=>i===1?`<ellipse cx="0" cy="-4.5" rx="6" ry="5" fill="url(#${id}cj)"/><path d="M-3,-6.5 L-1,-8 L1.5,-7" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".9"/>`:`<circle cx="${a}" cy="-4.5" r="3.4" fill="url(#${id}cj)"/><circle cx="${a-1}" cy="-5.6" r="1" fill="#fff" opacity=".85"/>`).join('')}</g>`}
   if(extra==='ali'){const [x0,y0]=pt(Math.PI+.35),[x1,y1]=pt(-.35),sc=A(.8,1.1)*(sx>1.25?.68:1);
     for(const [k,x,y] of [[-1,x0,y0],[1,x1,y1]])back+=`<path transform="translate(${f(x-k*14)} ${f(y)}) scale(${f(k*sc)} ${f(sc)})" d="M0,0 C18,-46 72,-58 86,-24 C66,-26 62,-6 44,-8 C40,6 20,6 0,0Z" fill="#fff" stroke="${light}" stroke-width="3" stroke-linejoin="round"/>`}
-  if(extra==='coda'){const k=ar()<.5?-1:1,[x,y]=pt(k>0?.55:Math.PI-.55),ex=x+k*62,ey=y-46;
+  if(extra==='coda'){const k=ar()<.5?-1:1;
+    if(!r7){const [x,y]=pt(k>0?.55:Math.PI-.55),ex=x+k*62,ey=y-46;
     back+=`<path d="M${f(x-k*12)},${f(y)} C${f(x+k*44)},${f(y+18)} ${f(x+k*70)},${f(y-8)} ${f(ex)},${f(ey)}" stroke="${edge}" stroke-width="11.5" fill="none" stroke-linecap="round"/><path d="M${f(ex)},${f(ey+10)} l${f(-k*10)},-8 l${f(k*6)},-14 l${f(k*10)},12Z" fill="${dark}" stroke="${dark}" stroke-width="5" stroke-linejoin="round"/>`}
+    else back+=tailArt(id,k,rng(hash(seed+'~v7')),pt,cx,{h1,h2,s,dark,light});}
 
   const style=pick(['dot','pill','googly','black','sleepy','happy','googly','dot']);
   const cnt=ch(.76)?2:ch(.5)?1:3;
@@ -261,7 +286,7 @@ ${[-19,0,19].map((a,i)=>i===1?`<ellipse cx="0" cy="-4.5" rx="6" ry="5" fill="url
   return{svg,name,traits:[t1,t2],role:jobOf(seed,pick(ROLES)),hue:h1};
 }
 const rand=()=>{let r;do r=Math.random().toString(36).slice(2,8);while(r.length<6||!/\d/.test(r));return r};
-return{monster,rand,setOld:(a,b,c)=>{OLDT=new Set(a);OLD5=new Set(b||[]);OLD6=new Set(c||[])}};
+return{monster,rand,setOld:(a,b,c,d)=>{OLDT=new Set(a);OLD5=new Set(b||[]);OLD6=new Set(c||[]);OLD7=new Set(d||[])}};
 }
 
 // disegna i mostri in una WebView e li restituisce come PNG (base64)
@@ -271,7 +296,7 @@ async function renderAll(items, old) {
   // l'ultima espressione deve restituire un valore semplice: una Promise darebbe «tipo non supportato»
   const js = `{
   const L=(${LIB.toString()})();
-  L.setOld(${JSON.stringify(old.o||old)},${JSON.stringify(old.r||[])},${JSON.stringify(old.p||[])});
+  L.setOld(${JSON.stringify(old.o||old)},${JSON.stringify(old.r||[])},${JSON.stringify(old.p||[])},${JSON.stringify(old.t||[])});
   const items=${JSON.stringify(items)};
   (async()=>{try{
     const W=${PX},H=Math.round(W*430/400),out=[];
@@ -327,7 +352,7 @@ async function importTeam(idx) {
   }
   let team = d.team.filter(x => x.s && !['ettore','cecilia','babbo natale'].includes(x.s)); // Ettore, Cecilia e Babbo Natale sono disegni: non si ridisegna qui
   if (team.length > MAX_TEAM) team = shuffle(team).slice(0, MAX_TEAM);
-  const old = { o: team.filter(x => x.o).map(x => x.s), r: team.filter(x => x.r).map(x => x.s), p: team.filter(x => !x.q).map(x => x.s) };
+  const old = { o: team.filter(x => x.o).map(x => x.s), r: team.filter(x => x.r).map(x => x.s), p: team.filter(x => !x.q).map(x => x.s), t: team.filter(x => !x.t).map(x => x.s) };
   const n = await saveGroup(idx, 'team', team.map(x => ({ s: x.s, n: x.n })), old);
   await say('Squadra importata', `${n} mostrini pronti per il widget.`);
 }
@@ -418,7 +443,7 @@ if (config.runsInWidget) {
   Script.setWidget(buildWidget(idx, config.widgetFamily, args.widgetParameter));
 } else {
   try {
-    if (idx.ver !== VER && (idx.team || []).length) await say('Widget aggiornato', 'Per avere la squadra più grande nel widget, esporta di nuovo dall\'app e scegli «Importa squadra dagli appunti».');
+    if ((idx.ver || 0) < 2 && (idx.team || []).length) await say('Widget aggiornato', 'Per avere la squadra più grande nel widget, esporta di nuovo dall\'app e scegli «Importa squadra dagli appunti».');
     if (!(idx.random || []).length || idx.ver !== VER) await saveGroup(idx, 'random', Array.from({ length: N_RANDOM }, () => ({})), []);
     const a = new Alert();
     a.title = 'Mostrini';
