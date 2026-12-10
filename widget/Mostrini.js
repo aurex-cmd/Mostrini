@@ -44,6 +44,34 @@ const jobOf=(seed,old)=>{const pre=jobOf3(seed,old),j=rng(hash(seed+'~job4'));re
 const ROLES=['Riordina le email','Sorveglia il frigo','Annaffia le piante','Ricorda i compleanni','Conta le pecore','Ritrova i calzini spariti','Scrive la lista della spesa','Fa il backup alle 3 di notte','Traduce le bollette','Spegne le luci dimenticate','Tiene in ordine il calendario','Scalda il caffè',
 'Assaggiatore ufficiale di biscotti','Districa i fili delle cuffie','Cerca il telecomando nel divano','Accompagna i calzini in lavatrice','Fa il solletico alle nuvole','Sveglia i girasoli al mattino','Lucida le stelle cadenti','Pettina i gatti spettinati','Conta le briciole sul tavolo','Fa le bolle di sapone in riunione','Archivia gli sbadigli','Custode delle chiavi perse','Massaggiatore di cuscini','Collaudatore di pozzanghere','Ispettore delle pantofole','Allenatore di lumache','Insegna a fischiare ai bollitori','Doppiatore di starnuti','Trova sempre il parcheggio','Rimbocca le coperte ai calzini',
 'Annusa le torte prima che escano dal forno','Ripara gli ombrelli girati dal vento','Sorride ai lunedì','Fa compagnia alle lavatrici','Dà i nomi alle nuvole','Raccoglie i sogni dimenticati','Mette in fila i pastelli','Organizza feste per i bruchi','Consola i palloncini sgonfi','Imita il rumore del frigorifero','Regista di ombre cinesi','Pilota di carrelli della spesa','Riordina le stelle nel cielo','Saluta i piccioni uno per uno','Prepara il tè per i fantasmi','Tiene il tempo per i grilli','Scioglie i nodi delle scarpe','Allarga i maglioni ristretti','Cerca la fine dell\'arcobaleno','Fa la guardia all\'ultimo biscotto','Corregge i compiti dei pappagalli','Gonfia le ciambelle da piscina','Ritrova il tappo della penna','Spiega le barzellette ai pinguini','Abbraccia i cactus (con cautela)','Misura la morbidezza dei cuscini','Ripara i sogni rotti','Addestra le zanzare a stare lontane','Accorda i campanelli delle biciclette','Cuoco di pancake a forma di mostro','Scaccia i mostri sotto il letto (per lavoro)','Postino delle lettere a Babbo Natale','Annaffia i cactus di plastica','Cronometra le lumache','Tiene il conto dei salti dei canguri','Riscalda i piedi freddi','Bibliotecario di fumetti'];
+// ---- maschile e femminile: titolo, soprannome, qualità e lavoro si accordano col nome ----
+// il nome vero e proprio (la parte inventata) decide: se finisce in -a è femminile
+const PRE_MF=[['Sir','Lady'],['Messer','Madama'],['Capitan','Capitana'],['Dottor','Dottoressa'],['Barone','Baronessa'],['Zio','Zia'],['Nonno','Nonna'],['Professor','Professoressa'],['Mister','Miss'],['Conte','Contessa'],['Don','Donna'],['Lord','Lady'],['Maestro','Maestra'],['Principe','Principessa'],['Cavalier','Dama']];
+const SUR_F={Primo:'Prima',Terzo:'Terza',Quarto:'Quarta',Zampettoso:'Zampettosa',Brontolone:'Brontolona',Mollicone:'Mollicona',Pantofolino:'Pantofolina',Pasticcino:'Pasticcina',Spazzolino:'Spazzolina',Fagiolino:'Fagiolina',Biscottino:'Biscottina',Zuccherino:'Zuccherina',Pigiamino:'Pigiamina'};
+const SUR_M=Object.fromEntries(Object.entries(SUR_F).map(([a,b])=>[b,a]));
+const NAME_M=['luca','andrea','nicola','mattia','elia','enea','battista','tobia','gianluca','giosuè','zaccaria','geremia','isaia','santa'];
+const NAME_F=['beatrice','adele','irene','agnese','alice','matilde','rachele','noemi','ester','carmen','miriam','nicole','chloe','zoe','desirée','margherite','giulie','cloe','ines','iris','ruth','ingrid','lucy','emily','sophie','vivien','nives','clarice','berenice','eunice','geltrude','gertrude','elisabeth'];
+function splitName(n){const w=n.trim().split(/\s+/);let pre='';
+  if(w[0]==='Sua'&&w[1]==='Morbidezza'){pre='Sua Morbidezza';w.splice(0,2)}
+  else if(w.length>1&&PRE_MF.some(p=>p.includes(w[0]))){pre=w.shift()}
+  return[pre,w]}
+function isFem(n){if(!n)return false;const [pre,w]=splitName(n),core=(w[0]||'').toLowerCase();
+  if(!core){const p=PRE_MF.find(p=>p.includes(pre));return!!p&&p[1]===pre&&p[0]!==pre}
+  if(NAME_M.includes(core))return false;if(NAME_F.includes(core))return true;
+  return /a$/.test(core)}
+// rimette d'accordo titolo e soprannome col nome ("Pomzoletta Quarto" → "Pomzoletta Quarta")
+function fixName(n){if(!n)return n;const [pre,w]=splitName(n);if(!w.length)return n;const fem=isFem(w.join(' '));
+  let p=pre;if(pre&&pre!=='Sua Morbidezza'){const m=PRE_MF.find(x=>x.includes(pre));if(m)p=fem?m[1]:(m[0]===pre||m[1]===pre?m[0]:pre)}
+  const out=w.map((x,i)=>i===0?x:(fem?SUR_F[x]:SUR_M[x])||x);
+  return(p?p+' ':'')+out.join(' ')}
+// qualità e lavori al femminile
+const KEEP_F=['Ficcanaso','Spazzacamino','Capotreno','Fabbro','Maggiordomo','Recensore','Revisore','Ingegnere','Carabiniere'];
+const WORD_F={Pastore:'Pastora',Professore:'Professoressa',Campione:'Campionessa',Poeta:'Poetessa',Re:'Regina',Recordman:'Recordwoman',Dottore:'Dottoressa',segreto:'segreta',cioccolatiere:'cioccolatiera',Generoso:'Generosa',Allegro:'Allegra',Regale:'Regale',Ingenuo:'Ingenua',Ventriloquo:'Ventriloqua',tecnico:'tecnica',gastronomico:'gastronomica',discografico:'discografica'};
+const femWord=w=>WORD_F[w]||(KEEP_F.includes(w)?w:/tore$/.test(w)?w.slice(0,-4)+'trice':/iere$/.test(w)?w.slice(0,-1)+'a':/one$/.test(w)&&w.length>4?w.slice(0,-1)+'a':/[^aeiou]o$/.test(w)||/io$/.test(w)?w.slice(0,-1)+'a':w);
+const femTrait=t=>t.split(' ').map(femWord).join(' ');
+// nel lavoro si accordano solo la prima parola e l'aggettivo che la segue subito
+const femRole=r=>{const w=r.split(' ');w[0]=femWord(w[0]);if(w[1]&&WORD_F[w[1]])w[1]=WORD_F[w[1]];return w.join(' ')};
+const agree=(m,n)=>isFem(n)?{traits:m.traits.map(femTrait),role:femRole(m.role)}:{traits:m.traits,role:m.role};
 
 // cappelli in 3D: da festa (cono a righe) e, nel periodo di Natale, da Babbo Natale
 const XMAS=(()=>{const q=location.search;if(/[?&]festa\b/.test(q))return false;if(/[?&]natale\b/.test(q))return true;const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=6)})();
@@ -259,11 +287,13 @@ ${[-19,0,19].map((a,i)=>i===1?`<ellipse cx="0" cy="-4.5" rx="6" ry="5" fill="url
    if(nr()<.35&&/[aeio]$/.test(name))name+=np(SYL3);
    if(nr()<.35)name=np(PREFIX)+' '+name;
    if(nr()<.45)name+=' '+np(SURNAME);}
+  name=fixName(name);
   const t1=pick(TRAITS);let t2=pick(TRAITS);if(t2===t1)t2=TRAITS[(TRAITS.indexOf(t1)+3)%TRAITS.length];
-  return{svg,name,traits:[t1,t2],role:jobOf(seed,pick(ROLES)),hue:h1};
+  const t0=[t1,t2],r0=jobOf(seed,pick(ROLES)),ag=agree({traits:t0,role:r0},name);
+  return{svg,name,traits:ag.traits,role:ag.role,t0,r0,hue:h1};
 }
 const rand=()=>{let r;do r=Math.random().toString(36).slice(2,8);while(r.length<6||!/\d/.test(r));return r};
-return{monster,rand,setOld:(a,b,c,d)=>{OLDT=new Set(a);OLD5=new Set(b||[]);OLD6=new Set(c||[]);OLD7=new Set(d||[])}};
+return{monster,rand,fixName,agree,setOld:(a,b,c,d)=>{OLDT=new Set(a);OLD5=new Set(b||[]);OLD6=new Set(c||[]);OLD7=new Set(d||[])}};
 }
 
 // disegna i mostri in una WebView e li restituisce come PNG (base64)
@@ -290,7 +320,7 @@ async function renderAll(items, old) {
       if(x1<x0){x0=0;y0=0;x1=W-1;y1=H-1}
       const side=Math.round(Math.max(x1-x0,y1-y0)*1.06)+2,q=document.createElement('canvas');q.width=q.height=side;
       q.getContext('2d').drawImage(c,x0,y0,x1-x0+1,y1-y0+1,Math.round((side-(x1-x0+1))/2),Math.round((side-(y1-y0+1))/2),x1-x0+1,y1-y0+1);
-      out.push({s:seed,n:it.n||m.name,role:m.role,hue:m.hue,png:q.toDataURL('image/png').split(',')[1]});
+      const nn=L.fixName(it.n||m.name);out.push({s:seed,n:nn,role:L.agree({traits:m.t0,role:m.r0},nn).role,hue:m.hue,png:q.toDataURL('image/png').split(',')[1]});
     }
     completion(out);
   }catch(e){completion({error:String(e)})}})();
