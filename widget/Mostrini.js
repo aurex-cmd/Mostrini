@@ -139,9 +139,9 @@ function monster(seed,live){
   const h1=Math.floor(R(0,360)),h2=(h1+(ch(.5)?1:-1)*R(25,70)+360)%360,s=Math.floor(R(68,92));
   const light=`hsl(${h1} ${s}% 82%)`,mid=`hsl(${h1} ${s}% 64%)`,edge=`hsl(${f(h2)} ${s}% 56%)`,dark=`hsl(${f(h2)} 50% 30%)`,acc=`hsl(${(h1+170)%360} 85% 62%)`;
   const fur0=ch(.3),wob0=fur0?0:R(0,9)*(r5?.25:1),nseed=Math.floor(R(1,999));
-  // dai mostrini nuovi: 4 su 10 pelosi, metà col pelo attuale (1) e metà più folto (2)
+  // dai mostrini nuovi: 4 su 10 pelosi
   let fur=fur0?1:0,wob=wob0;
-  if(r6){const u=rng(hash(seed+'~v6'))();fur=u<.2?2:u<.4?1:0;if(!fur&&fur0)wob=rng(hash(seed+'~v6w'))()*9*.25}
+  if(r6){const u=rng(hash(seed+'~v6'))();fur=u<.4?1:0;if(!fur&&fur0)wob=rng(hash(seed+'~v6w'))()*9*.25}
 
   let topX=ch(.62)?pick(['ears','horns','antennae','leaf','tuft','ears']):null;
   const botX=ch(.5)?pick(['legs','tentacles','legs']):null;
@@ -240,7 +240,7 @@ ${[-19,0,19].map((a,i)=>i===1?`<ellipse cx="0" cy="-4.5" rx="6" ry="5" fill="url
     face+=`<g fill="none" stroke="${fc}" stroke-width="5">${ps.map(([x,y])=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(rr)}" fill="#fff" fill-opacity=".18"/>`).join('')}${ps.slice(1).map(([x,y],i)=>`<path d="M${f(ps[i][0]+rr)},${f(ps[i][1]-2)} Q${f((ps[i][0]+x)/2)},${f(Math.min(y,ps[i][1])-8)} ${f(x-rr)},${f(y-2)}" stroke-linecap="round"/>`).join('')}</g>`}
   const defsArt=`
 <radialGradient id="${id}c" cx="${f(R(.32,.6))}" cy="${f(R(.25,.42))}" r=".8"><stop offset="0" stop-color="${light}"/><stop offset=".45" stop-color="${mid}"/><stop offset="1" stop-color="${edge}"/></radialGradient>
-<filter id="${id}w" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="${fur?(fur>1?.6:.95):.018}" numOctaves="${fur?3:2}" seed="${nseed}" result="n1"/><feDisplacementMap in="SourceGraphic" in2="n1" scale="${fur?(fur>1?20:9):f(wob)}" xChannelSelector="R" yChannelSelector="G" result="d1"/><feTurbulence type="fractalNoise" baseFrequency="1.6" seed="${nseed+3}" result="n2"/><feDisplacementMap in="d1" in2="n2" scale="${fur?2:3.2}" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="${id}w" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="${fur?.95:.018}" numOctaves="${fur?3:2}" seed="${nseed}" result="n1"/><feDisplacementMap in="SourceGraphic" in2="n1" scale="${fur?9:f(wob)}" xChannelSelector="R" yChannelSelector="G" result="d1"/><feTurbulence type="fractalNoise" baseFrequency="1.6" seed="${nseed+3}" result="n2"/><feDisplacementMap in="d1" in2="n2" scale="${fur?2:3.2}" xChannelSelector="R" yChannelSelector="G"/></filter>
 <filter id="${id}gl" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="2.1" seed="${nseed}"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 -3.3"/><feComposite in="SourceGraphic" operator="in"/></filter>
 <filter id="${id}gd" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.9" seed="${nseed+7}"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 -3.6"/><feComposite in="SourceGraphic" operator="in"/></filter>
 <clipPath id="${id}k"><path d="${body}"/></clipPath><filter id="${id}r" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="7"/></filter>
