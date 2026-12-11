@@ -40,7 +40,7 @@ body{margin:0;background:var(--phone);color:var(--ink);font:16px/1.55 Figtree,sy
 .logo img{border-radius:8px;vertical-align:-8px;margin-right:8px}
 .logo{font-weight:800;letter-spacing:-.02em;font-size:19px}
 .ic{font:500 14px Figtree,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:0 14px;height:40px;cursor:pointer}
-.stage{position:relative;aspect-ratio:400/430;margin:6px -18px 0;background:radial-gradient(closest-side,hsl(var(--h) 85% var(--hl) / .9),transparent);transition:background .6s}
+.stage{position:relative;aspect-ratio:400/430;overflow-x:clip;margin:6px -18px 0;background:radial-gradient(closest-side,hsl(var(--h) 85% var(--hl) / .9),transparent);transition:background .6s}
 .stage svg,.mon,.ent,.rx{position:absolute;inset:0;width:100%;height:100%}
 .mon{animation:bob 3.4s ease-in-out infinite;will-change:transform}
 .shw{animation:shw 3.4s ease-in-out infinite;will-change:transform}
@@ -78,6 +78,7 @@ body{margin:0;background:var(--phone);color:var(--ink);font:16px/1.55 Figtree,sy
 #party{position:fixed;inset:0;pointer-events:none;z-index:28;overflow:hidden;perspective:600px}
 .cfp{position:absolute;left:0;top:0;will-change:transform,opacity;backface-visibility:visible}
 .hat{position:absolute;pointer-events:none;width:22%;transform:translate(-50%,-92%);z-index:2}
+html{overflow-x:clip}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .stage .hat svg{position:static;display:block;width:100%;height:auto;overflow:visible}
 .trail{position:fixed;z-index:29;width:14px;height:14px;margin:-7px 0 0 -7px;pointer-events:none;animation:trail .6s ease-out forwards}
