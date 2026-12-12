@@ -40,7 +40,7 @@ body{margin:0;background:var(--phone);color:var(--ink);font:16px/1.55 Figtree,sy
 .logo img{border-radius:8px;vertical-align:-8px;margin-right:8px}
 .logo{font-weight:800;letter-spacing:-.02em;font-size:19px}
 .ic{font:500 14px Figtree,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:0 14px;height:40px;cursor:pointer}
-.stage{position:relative;aspect-ratio:400/430;overflow-x:clip;margin:6px -18px 0;background:radial-gradient(closest-side,hsl(var(--h) 85% var(--hl) / .9),transparent);transition:background .6s}
+.stage{position:relative;isolation:isolate;aspect-ratio:400/430;overflow-x:clip;margin:6px -18px 0}.stage::before,.stage::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;transition:opacity .7s ease}.stage::before{background:radial-gradient(closest-side,hsl(var(--ga,var(--h)) 85% var(--hl) / .9),transparent)}.stage::after{background:radial-gradient(closest-side,hsl(var(--gb,var(--h)) 85% var(--hl) / .9),transparent);opacity:0}.stage.gb::before{opacity:0}.stage.gb::after{opacity:1}
 .stage svg,.mon,.ent,.rx{position:absolute;inset:0;width:100%;height:100%}
 .mon{animation:bob 3.4s ease-in-out infinite;will-change:transform}
 .shw{animation:shw 3.4s ease-in-out infinite;will-change:transform}
@@ -219,7 +219,7 @@ html.locked,html.locked body{overflow:hidden}
       <button class="ghost" id="save" type="button">Tieni</button>
       <div class="cta-ring" style="flex:1"><button class="cta" id="new" type="button">Nuovo mostriciattolo</button></div>
     </div>
-    <form id="f"><input id="q" maxlength="24" placeholder="Un nome o un seme" aria-label="Nome o seme da cui generare il mostriciattolo"><button class="ghost" type="submit">Evoca</button></form>
+    <form id="f"><input id="q" maxlength="30" placeholder="Un nome o un seme" aria-label="Nome o seme da cui generare il mostriciattolo"><button class="ghost" type="submit">Evoca</button></form>
     </div>
     </div>
     <div class="team">
@@ -605,6 +605,7 @@ function show(seed,label,from){
   $('stage').innerHTML=m.html;curM=m;
   if(from)arrive(from);else $('stage').querySelector('.ent').classList.add('pop');
   document.documentElement.style.setProperty('--h',m.hue);
+  {const st=$('stage'),b=!st.classList.contains('gb');st.style.setProperty(b?'--gb':'--ga',m.hue);st.classList.toggle('gb',b)}
   $('name').textContent=custom||m.name;
   const ag=agree({traits:m.t0,role:m.r0},$('name').textContent);
   $('role').textContent=ag.role;
@@ -675,7 +676,7 @@ $('new').addEventListener('click',()=>{$('q').value='';show(rand())});
 $('f').addEventListener('submit',ev=>{ev.preventDefault();
   let v=$('q').value.trim().replace(/^seme:\s*/i,'');if(!v)return;
   if(/^#./.test(v)){show(v.slice(1).trim().toLowerCase());return}
-  {const k=v.toLowerCase().replace(/\s+/g,' ');if(EGGS[k]||EGGALIAS[k]){show(EGGALIAS[k]||k);return}}
+  {let k=v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();if(/zenzero|gingerbread|^(l |un )?omin[oi] biscott/.test(k))k='omino biscottino';if(EGGS[k]||EGGALIAS[k]){show(EGGALIAS[k]||k);return}}
   // un seme copiato (6 lettere/cifre, almeno una cifra) ridà il mostro con il suo nome originale
   if(/^[a-z0-9]{6}$/i.test(v)&&/\d/.test(v)){show(v.toLowerCase());return}
   show(v.toLowerCase(),v.charAt(0).toUpperCase()+v.slice(1))});
