@@ -13,7 +13,7 @@ const APP_URL = 'https://aurex-cmd.github.io/Mostrini/';
 const FM = FileManager.local();
 const DIR = FM.joinPath(FM.documentsDirectory(), 'mostrini');
 const IDX = FM.joinPath(DIR, 'indice.json');
-const MAX_TEAM = 60, N_RANDOM = 24, PX = 480, VER = 3;
+const MAX_TEAM = 60, N_RANDOM = 24, PX = 480, VER = 4;
 
 // ── generatore: stesso codice dell'app, eseguito in una WebView ──
 function LIB() {
@@ -21,7 +21,7 @@ const hash=s=>{let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const f=n=>Math.round(n*10)/10;
 let uid=0;
-let OLDT=new Set(),OLD5=new Set(),OLD6=new Set(),OLD7=new Set();
+let OLDT=new Set(),OLD5=new Set(),OLD6=new Set(),OLD7=new Set(),OLD8=new Set();
 
 function smooth(p){const n=p.length;let d=`M${f(p[0][0])},${f(p[0][1])}`;
   for(let i=0;i<n;i++){const a=p[(i-1+n)%n],b=p[i],c=p[(i+1)%n],e=p[(i+2)%n];
@@ -120,6 +120,7 @@ function monster(seed,live){
   const r5=!(typeof OLD5!=='undefined'&&OLD5.has(seed));
   const r6=!(typeof OLD6!=='undefined'&&OLD6.has(seed));
   const r7=!(typeof OLD7!=='undefined'&&OLD7.has(seed));
+  const r8=!(typeof OLD8!=='undefined'&&OLD8.has(seed));
   if(r5&&kind==='blob')for(const h of H){h[0]=Math.min(h[0],3);h[1]*=.42}
   const v=rng(hash(seed+'~v2')),V=(a,b)=>a+v()*(b-a),vpick=a=>a[Math.floor(v()*a.length)];
   let shape=()=>1;
@@ -178,6 +179,9 @@ function monster(seed,live){
   let extra=ar()<.45?['festa','fiocco','corona','occhiali','baffi','ali','coda'][Math.floor(ar()*7)]:null;
   if(extra==='baffi')extra=null;
   if(['festa','fiocco','corona'].includes(extra))topX=null;
+  // dai mostrini nuovi, rari: cappello da cuoco e scarpe da ginnastica (generatore a parte, il resto non cambia)
+  const v8=rng(hash(seed+'~v8')),A2=(a,b)=>a+v8()*(b-a),chef=r8&&v8()<.03,snk=r8&&v8()<.12;
+  if(chef){topX=null;if(['festa','fiocco','corona'].includes(extra))extra=null}
   let back='',front='';
   const g=`url(#${id}c)`;
   if(topX==='ears'){const ry=Rad*R(.42,.6),rx=Rad*R(.14,.2);for(const k of[-1,1]){const [x,y]=pt(-Math.PI/2+k*R(.32,.5)),d=k*R(6,24),ex=x+k*ry*.25,ey=y-ry*.7;
@@ -190,7 +194,7 @@ function monster(seed,live){
     front+=`<ellipse cx="${f(lx+16)}" cy="${f(top-16)}" rx="17" ry="8" fill="hsl(105 55% 48%)" transform="rotate(-28 ${f(lx+16)} ${f(top-16)})"/>`}
   if(topX==='tuft'){const y0=top-R(22,40),x0=cx-R(30,50),a=R(7,11);let d=`M${f(x0)},${f(y0)}`;for(let i=0;i<4;i++)d+=` q12,${i%2?a*2:-a*2} 24,0`;front+=`<path d="${d}" stroke="#151515" stroke-width="7" fill="none" stroke-linecap="round"/>`}
   if(botX==='legs'){const L=R(26,44),sw=R(9,14),gx=W*R(.2,.36);for(const k of[-1,1]){const x=cx+k*gx;
-    back+=`<path d="M${f(x)},${f(bot-20)} L${f(x)},${f(bot+L)}" stroke="${dark}" stroke-width="${f(sw*1.35)}" stroke-linecap="round"/><ellipse cx="${f(x+k*7)}" cy="${f(bot+L+2)}" rx="${f(sw*1.35)}" ry="${f(sw*.78)}" fill="${dark}"/>`}}
+    back+=`<path d="M${f(x)},${f(bot-20)} L${f(x)},${f(bot+L)}" stroke="${dark}" stroke-width="${f(sw*1.35)}" stroke-linecap="round"/>${snk?`<g transform="translate(${f(x)} ${f(bot+L+3)}) scale(${f(k*sw/11)} ${f(sw/11)})"><path d="M-12,-10 C-12,-18 4,-18 8,-10 C16,-8 24,-4 24,3 L-14,3 C-16,0 -15,-6 -12,-10Z" fill="#fbfaf7"/><path d="M-15,1 L25,1 L25,6 Q25,9 21,9 L-12,9 Q-15,9 -15,6Z" fill="${acc}"/><path d="M-2,-12 L6,-6 M-6,-10 L3,-4" stroke="${acc}" stroke-width="2" stroke-linecap="round"/></g>`:`<ellipse cx="${f(x+k*7)}" cy="${f(bot+L+2)}" rx="${f(sw*1.35)}" ry="${f(sw*.78)}" fill="${dark}"/>`}`}}
   if(botX==='tentacles'){const n=Math.floor(R(3,6)),L=R(34,52);for(let i=0;i<n;i++){const x=cx+(i-(n-1)/2)*W*.9/n,a=R(6,10)*(i%2?1:-1);
     back+=`<path d="M${f(x)},${f(bot-24)} q${f(a)},${f(L*.4)} 0,${f(L*.7)} t0,${f(L*.6)}" stroke="hsl(${(h1+15)%360} 80% 70%)" stroke-width="8" fill="none" stroke-linecap="round"/>`}}
   if(arms){const up=ch(.5);for(const k of[-1,1]){const [x,y]=pt(k>0?.15:Math.PI-.15),ex=x+k*R(26,40),ey=y+(up?-R(20,40):R(14,30));
@@ -221,6 +225,11 @@ ${[-19,0,19].map((a,i)=>i===1?`<ellipse cx="0" cy="-4.5" rx="6" ry="5" fill="url
   if(extra==='coda'){const k=ar()<.5?-1:1,[x,y]=pt(k>0?.55:Math.PI-.55),ex=x+k*62,ey=y-46;
     // dai mostrini nuovi la coda va dietro a braccia e gambe
     const ta=`<path d="M${f(x-k*12)},${f(y)} C${f(x+k*44)},${f(y+18)} ${f(x+k*70)},${f(y-8)} ${f(ex)},${f(ey)}" stroke="${edge}" stroke-width="11.5" fill="none" stroke-linecap="round"/><path d="M${f(ex)},${f(ey+10)} l${f(-k*10)},-8 l${f(k*6)},-14 l${f(k*10)},12Z" fill="${dark}" stroke="${dark}" stroke-width="5" stroke-linejoin="round"/>`;back=r7?ta+back:back+ta}
+
+
+  if(chef){const x=cx+A2(-6,6),y=top+12,d=A2(-8,8);
+    // cappello da cuoco (raro): tre sbuffi bianchi su una fascia con le pieghe
+    front+=`<defs><radialGradient id="${id}ch" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#f4f2ee"/><stop offset="1" stop-color="#cfcac2"/></radialGradient></defs><g transform="translate(${f(x)} ${f(y)}) rotate(${f(d)})"><circle cx="-20" cy="-30" r="19" fill="url(#${id}ch)"/><circle cx="20" cy="-30" r="19" fill="url(#${id}ch)"/><circle cx="0" cy="-42" r="23" fill="url(#${id}ch)"/><rect x="-27" y="-24" width="54" height="22" rx="6" fill="url(#${id}ch)"/><path d="M-12,-20 L-12,-6 M0,-20 L0,-6 M12,-20 L12,-6" stroke="#d9d4cb" stroke-width="2" stroke-linecap="round"/><ellipse cx="-8" cy="-50" rx="9" ry="5" fill="#fff" opacity=".9"/></g>`}
 
   const style=pick(['dot','pill','googly','black','sleepy','happy','googly','dot']);
   const cnt=ch(.76)?2:ch(.5)?1:3;
@@ -293,7 +302,7 @@ ${[-19,0,19].map((a,i)=>i===1?`<ellipse cx="0" cy="-4.5" rx="6" ry="5" fill="url
   return{svg,name,traits:ag.traits,role:ag.role,t0,r0,hue:h1};
 }
 const rand=()=>{let r;do r=Math.random().toString(36).slice(2,8);while(r.length<6||!/\d/.test(r));return r};
-return{monster,rand,fixName,agree,setOld:(a,b,c,d)=>{OLDT=new Set(a);OLD5=new Set(b||[]);OLD6=new Set(c||[]);OLD7=new Set(d||[])}};
+return{monster,rand,fixName,agree,setOld:(a,b,c,d,e)=>{OLDT=new Set(a);OLD5=new Set(b||[]);OLD6=new Set(c||[]);OLD7=new Set(d||[]);OLD8=new Set(e||[])}};
 }
 
 // disegna i mostri in una WebView e li restituisce come PNG (base64)
@@ -303,7 +312,7 @@ async function renderAll(items, old) {
   // l'ultima espressione deve restituire un valore semplice: una Promise darebbe «tipo non supportato»
   const js = `{
   const L=(${LIB.toString()})();
-  L.setOld(${JSON.stringify(old.o||old)},${JSON.stringify(old.r||[])},${JSON.stringify(old.p||[])},${JSON.stringify(old.t||[])});
+  L.setOld(${JSON.stringify(old.o||old)},${JSON.stringify(old.r||[])},${JSON.stringify(old.p||[])},${JSON.stringify(old.t||[])},${JSON.stringify(old.u||[])});
   const items=${JSON.stringify(items)};
   (async()=>{try{
     const W=${PX},H=Math.round(W*430/400),out=[];
@@ -359,7 +368,7 @@ async function importTeam(idx) {
   }
   let team = d.team.filter(x => x.s && !['ettore','cecilia','babbo natale'].includes(x.s)); // Ettore, Cecilia e Babbo Natale sono disegni: non si ridisegna qui
   if (team.length > MAX_TEAM) team = shuffle(team).slice(0, MAX_TEAM);
-  const old = { o: team.filter(x => x.o).map(x => x.s), r: team.filter(x => x.r).map(x => x.s), p: team.filter(x => !x.q).map(x => x.s), t: team.filter(x => !x.t).map(x => x.s) };
+  const old = { o: team.filter(x => x.o).map(x => x.s), r: team.filter(x => x.r).map(x => x.s), p: team.filter(x => !x.q).map(x => x.s), t: team.filter(x => !x.t).map(x => x.s), u: team.filter(x => !x.u).map(x => x.s) };
   const n = await saveGroup(idx, 'team', team.map(x => ({ s: x.s, n: x.n })), old);
   await say('Squadra importata', `${n} mostrini pronti per il widget.`);
 }
