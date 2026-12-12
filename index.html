@@ -316,7 +316,7 @@ const femTrait=t=>t.split(' ').map(femWord).join(' ');
 const femRole=r=>{const w=r.split(' ');w[0]=femWord(w[0]);if(w[1]&&WORD_F[w[1]])w[1]=WORD_F[w[1]];return w.join(' ')};
 const agree=(m,n)=>isFem(n)?{traits:m.traits.map(femTrait),role:femRole(m.role)}:{traits:m.traits,role:m.role};
 
-// easter egg: scrivendo "Ettore", "Cecilia" o "Babbo Natale" arrivano loro (illustrazioni scontornate in .webp)
+// easter egg: scrivendo "Ettore", "Cecilia", "Babbo Natale" o "Omino Biscottino" arrivano loro (illustrazioni scontornate in .webp)
 function pic(live,o){
   const id='m'+(++uid),VB='viewBox="0 0 400 430" xmlns="http://www.w3.org/2000/svg"';
   const s=o.h/o.ih,w=o.iw*s,x0=200-w/2,y0=404-o.h,X=x=>x0+x*s,Y=y=>y0+y*s;
@@ -335,9 +335,12 @@ const cecilia=live=>pic(live,{src:'cecilia.webp',iw:592,ih:1237,h:372,sh:80,lid:
   eyes:[[190,272,33],[309,302,33]],tilt:14,head:[270,25],name:'Cecilia',traits:['Golosa','Curiosa'],role:'Assaggiatrice ufficiale di biscotti al cioccolato',hue:330});
 const babbo=live=>pic(live,{src:'babbo.webp',iw:897,ih:1167,h:364,sh:110,lid:'rgb(250,182,124)',lash:'#7a3d1c',
   eyes:[[314,292,34],[444,327,36]],tilt:14,head:[470,20],name:'Babbo Natale',traits:['Generoso','Allegro'],role:'Consegna tutti i regali in una notte sola',hue:355});
-const EGGS={ettore,cecilia,'babbo natale':babbo};
+const biscotto=live=>pic(live,{src:'biscotto.webp',iw:794,ih:965,h:362,sh:120,lid:'rgb(240,121,17)',lash:'#7a3d1c',
+  eyes:[[318,196,47],[460,171,45]],tilt:-9,head:[397,7],name:'Omino Biscottino',traits:['Croccante','Allegro'],role:'Scappato dal forno appena cotto',hue:28});
+const EGGS={ettore,cecilia,'babbo natale':babbo,'omino biscottino':biscotto};
 // altri modi di scrivere gli stessi nomi
-const EGGALIAS={'babbonatale':'babbo natale','babbo':'babbo natale','santa claus':'babbo natale','santa':'babbo natale'};
+const EGGALIAS={'babbonatale':'babbo natale','babbo':'babbo natale','santa claus':'babbo natale','santa':'babbo natale',
+  'omino biscotto':'omino biscottino','biscottino':'omino biscottino','omino di pan di zenzero':'omino biscottino','omino pan di zenzero':'omino biscottino','pan di zenzero':'omino biscottino','gingerbread':'omino biscottino','gingerbread man':'omino biscottino'};
 // cappelli in 3D: da festa (cono a righe) e, nel periodo di Natale, da Babbo Natale
 const XMAS=(()=>{const q=location.search;if(/[?&]festa\b/.test(q))return false;if(/[?&]natale\b/.test(q))return true;const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=6)})();
 // nel periodo di Natale metà dei cappelli sono natalizi e metà da festa (sempre gli stessi per ogni mostro)
