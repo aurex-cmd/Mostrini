@@ -1,5 +1,5 @@
 // Mostrini: tiene in memoria i file dell'app, così funziona anche offline.
-const CACHE = 'mostrini-v31';
+const CACHE = 'mostrini-v32';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-32.png', './icon-180.png', './icon-192.png', './icon-512.png', './ettore.webp', './cecilia.webp', './babbo.webp', './biscotto.webp'];
 
 self.addEventListener('install', e => {

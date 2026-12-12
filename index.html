@@ -21,7 +21,7 @@
    COLOUR and TYPE: grigio carta neutro, il colore lo porta il mostro; Figtree 800 per i nomi.
    LAYOUT: sul telefono l'app a tutto schermo; sul computer mostro grande a sinistra, scheda e comandi a destra, squadra sotto. */
 :root{color-scheme:light dark;--bg:light-dark(#e6e6e3,#111);--phone:light-dark(#f3f3f1,#1b1b1b);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#a3a3a3);--line:light-dark(#d9d9d5,#2e2e2e);--card:light-dark(#fff,#242424)}
-@property --h{syntax:'<number>';inherits:true;initial-value:0}:root{--hl:84%;transition:--h .7s ease}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--hl:28%}}
+:root{--hl:84%}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--hl:28%}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--hl:28%}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--phone);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -95,7 +95,7 @@ form{display:flex;gap:8px;margin:12px 0 0}
 input{flex:1;font:16px Figtree,sans-serif;height:48px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 18px}
 button:focus-visible,input:focus-visible{outline:3px solid hsl(var(--h) 80% 55%);outline-offset:2px}
 .ghost{font:600 15px Figtree,sans-serif;height:48px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.cta-ring{padding:6px;border-radius:99px;background:linear-gradient(90deg,hsl(var(--h) 90% 85% / .7),hsl(calc(var(--h) + 60) 90% 85% / .7))}
+.cta-ring{position:relative;isolation:isolate;padding:6px;border-radius:99px}.cta-ring::before,.cta-ring::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;transition:opacity .7s ease}.cta-ring::before{background:linear-gradient(90deg,hsl(var(--ga,var(--h)) 90% 85% / .7),hsl(calc(var(--ga,var(--h)) + 60) 90% 85% / .7))}.cta-ring::after{background:linear-gradient(90deg,hsl(var(--gb,var(--h)) 90% 85% / .7),hsl(calc(var(--gb,var(--h)) + 60) 90% 85% / .7));opacity:0}.cta-ring.gb::before{opacity:0}.cta-ring.gb::after{opacity:1}
 .cta{width:100%;height:58px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font:600 17px Figtree,sans-serif;cursor:pointer}
 .cta:active,.ghost:active{transform:scale(.98)}
 /* scorrendo tra i mostri: quello nuovo entra dal lato giusto */
@@ -604,8 +604,8 @@ function show(seed,label,from){
   const m=monster(seed,true);
   $('stage').innerHTML=m.html;curM=m;
   if(from)arrive(from);else $('stage').querySelector('.ent').classList.add('pop');
-  {const r=document.documentElement,o=parseFloat(r.style.getPropertyValue('--h'));let h=m.hue;if(!isNaN(o)){const d=((h-o)%360+540)%360-180;h=o+d}r.style.setProperty('--h',h)}
-  {const st=$('stage'),b=!st.classList.contains('gb');st.style.setProperty(b?'--gb':'--ga',m.hue);st.classList.toggle('gb',b)}
+  document.documentElement.style.setProperty('--h',m.hue);
+  for(const st of [$('stage'),document.querySelector('.cta-ring')]){const b=!st.classList.contains('gb');st.style.setProperty(b?'--gb':'--ga',m.hue);st.classList.toggle('gb',b)}
   $('name').textContent=custom||m.name;
   const ag=agree({traits:m.t0,role:m.r0},$('name').textContent);
   $('role').textContent=ag.role;
@@ -645,8 +645,8 @@ if(XMAS&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const draw=t=>{requestAnimationFrame(draw);if(document.hidden)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;
     if(W!==innerWidth||H!==innerHeight)size();
     cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
-    for(const p of fl){p.y+=p.v*dt;p.w+=dt*p.s;if(p.y>H+4){p.y=-4;p.x=Math.random()*W}
-      cx.globalAlpha=p.a;cx.fillStyle=`rgb(${col})`;cx.beginPath();cx.arc(p.x+Math.sin(p.w)*6,p.y,3.8,0,7);cx.fill()}};
+    cx.fillStyle=`rgb(${col})`;for(const p of fl){p.y+=p.v*dt;p.w+=dt*p.s;if(p.y>H+4){p.y=-4;p.x=Math.random()*W}
+      cx.globalAlpha=p.a;cx.beginPath();cx.arc(p.x+Math.sin(p.w)*6,p.y,3.8,0,7);cx.fill()}};
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>setTimeout(tone,50));
   requestAnimationFrame(draw)}
 // ---- cronologia: si torna ai mostri visti prima (gli ultimi 50, anche dopo aver chiuso l'app) ----
