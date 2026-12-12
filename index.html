@@ -637,7 +637,7 @@ if(XMAS&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   snowCv=document.createElement('canvas');snowCv.className='snow';snowCv.setAttribute('aria-hidden','true');
   const cx=snowCv.getContext('2d'),fl=[];let W=0,H=0,dpr=1,last=0;
   const size=()=>{const r=snowCv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;snowCv.width=Math.round(W*dpr);snowCv.height=Math.round(H*dpr)};
-  const add=y=>fl.push({x:Math.random(),y:y??-0.05,r:1.6+Math.random()**2*3.6,v:.035+Math.random()*.05,w:Math.random()*6.3,a:.55+Math.random()*.45});
+  const add=y=>fl.push({x:Math.random(),y:y??-0.05,r:2.6,v:.035+Math.random()*.05,w:Math.random()*6.3,a:.55+Math.random()*.45});
   for(let i=0;i<55;i++)add(Math.random());
   const draw=t=>{requestAnimationFrame(draw);if(document.hidden||!snowCv.isConnected)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;
     if(snowCv.width!==Math.round(snowCv.getBoundingClientRect().width*dpr)||!W)size();
