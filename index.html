@@ -95,7 +95,7 @@ form{display:flex;gap:8px;margin:12px 0 0}
 input{flex:1;font:16px Figtree,sans-serif;height:48px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 18px}
 button:focus-visible,input:focus-visible{outline:3px solid hsl(var(--h) 80% 55%);outline-offset:2px}
 .ghost{font:600 15px Figtree,sans-serif;height:48px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.cta-ring{position:relative;isolation:isolate;padding:6px;border-radius:99px}.cta-ring::before,.cta-ring::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;transition:opacity .7s ease}.cta-ring::before{background:linear-gradient(90deg,hsl(var(--ga,var(--h)) 90% 85% / .7),hsl(calc(var(--ga,var(--h)) + 60) 90% 85% / .7))}.cta-ring::after{background:linear-gradient(90deg,hsl(var(--gb,var(--h)) 90% 85% / .7),hsl(calc(var(--gb,var(--h)) + 60) 90% 85% / .7));opacity:0}.cta-ring.gb::before{opacity:0}.cta-ring.gb::after{opacity:1}
+.cta-ring{padding:6px;border-radius:99px;background:linear-gradient(90deg,hsl(var(--h) 90% 85% / .7),hsl(calc(var(--h) + 60) 90% 85% / .7))}
 .cta{width:100%;height:58px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font:600 17px Figtree,sans-serif;cursor:pointer}
 .cta:active,.ghost:active{transform:scale(.98)}
 /* scorrendo tra i mostri: quello nuovo entra dal lato giusto */
@@ -605,7 +605,7 @@ function show(seed,label,from){
   $('stage').innerHTML=m.html;curM=m;
   if(from)arrive(from);else $('stage').querySelector('.ent').classList.add('pop');
   document.documentElement.style.setProperty('--h',m.hue);
-  for(const st of [$('stage'),document.querySelector('.cta-ring')]){const b=!st.classList.contains('gb');st.style.setProperty(b?'--gb':'--ga',m.hue);st.classList.toggle('gb',b)}
+  {const st=$('stage'),b=!st.classList.contains('gb');st.style.setProperty(b?'--gb':'--ga',m.hue);st.classList.toggle('gb',b)}
   $('name').textContent=custom||m.name;
   const ag=agree({traits:m.t0,role:m.r0},$('name').textContent);
   $('role').textContent=ag.role;
@@ -645,8 +645,8 @@ if(XMAS&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const draw=t=>{requestAnimationFrame(draw);if(document.hidden)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;
     if(W!==innerWidth||H!==innerHeight)size();
     cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
-    cx.fillStyle=`rgb(${col})`;for(const p of fl){p.y+=p.v*dt;p.w+=dt*p.s;if(p.y>H+4){p.y=-4;p.x=Math.random()*W}
-      cx.globalAlpha=p.a;cx.beginPath();cx.arc(p.x+Math.sin(p.w)*6,p.y,3.8,0,7);cx.fill()}};
+    for(const p of fl){p.y+=p.v*dt;p.w+=dt*p.s;if(p.y>H+4){p.y=-4;p.x=Math.random()*W}
+      cx.globalAlpha=p.a;cx.fillStyle=`rgb(${col})`;cx.beginPath();cx.arc(p.x+Math.sin(p.w)*6,p.y,3.8,0,7);cx.fill()}};
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>setTimeout(tone,50));
   requestAnimationFrame(draw)}
 // ---- cronologia: si torna ai mostri visti prima (gli ultimi 50, anche dopo aver chiuso l'app) ----
