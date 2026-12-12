@@ -642,7 +642,7 @@ if(XMAS&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     if(W!==innerWidth||H!==innerHeight)size();
     cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
     for(const p of fl){p.y+=p.v*dt;p.w+=dt*p.s;if(p.y>H+4){p.y=-4;p.x=Math.random()*W}
-      cx.globalAlpha=p.a;cx.fillStyle=`rgb(${col})`;cx.beginPath();cx.arc(p.x+Math.sin(p.w)*6,p.y,2.8,0,7);cx.fill()}};
+      cx.globalAlpha=p.a;cx.fillStyle=`rgb(${col})`;cx.beginPath();cx.arc(p.x+Math.sin(p.w)*6,p.y,3.8,0,7);cx.fill()}};
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>setTimeout(tone,50));
   requestAnimationFrame(draw)}
 // ---- cronologia: si torna ai mostri visti prima (gli ultimi 50, anche dopo aver chiuso l'app) ----
