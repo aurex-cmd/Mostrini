@@ -51,6 +51,7 @@ body{margin:0;background:var(--phone);color:var(--ink);font:16px/1.55 Figtree,sy
 @keyframes bob{50%{transform:translate3d(0,-7px,0)}}
 .blink{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
 @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .stage{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;outline:none}
 .stage:focus-visible .art{outline:3px solid hsl(var(--h) 80% 55%);outline-offset:-8px;border-radius:40px}
 .rx{transform-origin:50% var(--ob)}
@@ -608,6 +609,7 @@ function show(seed,label,from){
   $('seed').textContent='seme: #'+seed;
   $('save').textContent=team.some(x=>x.s===seed)?'Già in squadra':'Tieni';
   fitInfo();
+  if(snowCv)$('stage').appendChild(snowCv);
   hpush(seed,custom);
 }
 // nome, lavoro e qualità stanno sempre nello stesso spazio, così i pulsanti sotto non si spostano:
@@ -629,6 +631,21 @@ function fitInfo(){fitName($('name'));fitBox($('role'),.8,.75);
   const c=$('chips');c.style.cssText='';c.style.flexWrap='nowrap';c.style.height=c.getBoundingClientRect().height+'px';
   for(const z of[13,12,11,10]){c.style.fontSize=z+'px';for(const x of c.children)x.style.fontSize=z+'px';if(c.scrollWidth<=c.clientWidth+1)break}}
 addEventListener('resize',()=>{if(cur)fitInfo()});
+// ---- neve: nel periodo di Natale scendono fiocchi soffici sul mostriciattolo ----
+let snowCv=null;
+if(XMAS&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  snowCv=document.createElement('canvas');snowCv.className='snow';snowCv.setAttribute('aria-hidden','true');
+  const cx=snowCv.getContext('2d'),fl=[];let W=0,H=0,dpr=1,last=0;
+  const size=()=>{const r=snowCv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;snowCv.width=Math.round(W*dpr);snowCv.height=Math.round(H*dpr)};
+  const add=y=>fl.push({x:Math.random(),y:y??-0.05,r:1.6+Math.random()**2*3.6,v:.035+Math.random()*.05,w:Math.random()*6.3,a:.55+Math.random()*.45});
+  for(let i=0;i<55;i++)add(Math.random());
+  const draw=t=>{requestAnimationFrame(draw);if(document.hidden||!snowCv.isConnected)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;
+    if(snowCv.width!==Math.round(snowCv.getBoundingClientRect().width*dpr)||!W)size();
+    cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+    for(const p of fl){p.y+=p.v*dt*(1+p.r*.18);p.w+=dt*.9;const x=(p.x+Math.sin(p.w)*.018)*W,y=p.y*H;
+      if(p.y>1.04){p.y=-.04;p.x=Math.random()}
+      cx.beginPath();cx.arc(x,y,p.r,0,7);cx.fillStyle=`rgba(255,255,255,${p.a})`;cx.shadowColor='rgba(60,70,110,.28)';cx.shadowBlur=p.r*1.6;cx.fill()}};
+  requestAnimationFrame(draw);addEventListener('resize',()=>{W=0})}
 // ---- cronologia: si torna ai mostri visti prima (gli ultimi 50, anche dopo aver chiuso l'app) ----
 let hist=[],hpos=-1,hnav=false;
 try{const h=JSON.parse(localStorage.getItem('mostrini-hist')||'null');if(h&&Array.isArray(h.l)){hist=h.l.filter(x=>x&&typeof x.s==='string').slice(-50);hpos=hist.length-1}}catch(e){}
