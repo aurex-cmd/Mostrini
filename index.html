@@ -21,7 +21,7 @@
    COLOUR and TYPE: grigio carta neutro, il colore lo porta il mostro; Figtree 800 per i nomi.
    LAYOUT: sul telefono l'app a tutto schermo; sul computer mostro grande a sinistra, scheda e comandi a destra, squadra sotto. */
 :root{color-scheme:light dark;--bg:light-dark(#e6e6e3,#111);--phone:light-dark(#f3f3f1,#1b1b1b);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#a3a3a3);--line:light-dark(#d9d9d5,#2e2e2e);--card:light-dark(#fff,#242424)}
-:root{--hl:84%}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--hl:28%}}
+@property --h{syntax:'<number>';inherits:true;initial-value:0}:root{--hl:84%;transition:--h .7s ease}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--hl:28%}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--hl:28%}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--phone);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -604,7 +604,7 @@ function show(seed,label,from){
   const m=monster(seed,true);
   $('stage').innerHTML=m.html;curM=m;
   if(from)arrive(from);else $('stage').querySelector('.ent').classList.add('pop');
-  document.documentElement.style.setProperty('--h',m.hue);
+  {const r=document.documentElement,o=parseFloat(r.style.getPropertyValue('--h'));let h=m.hue;if(!isNaN(o)){const d=((h-o)%360+540)%360-180;h=o+d}r.style.setProperty('--h',h)}
   {const st=$('stage'),b=!st.classList.contains('gb');st.style.setProperty(b?'--gb':'--ga',m.hue);st.classList.toggle('gb',b)}
   $('name').textContent=custom||m.name;
   const ag=agree({traits:m.t0,role:m.r0},$('name').textContent);
